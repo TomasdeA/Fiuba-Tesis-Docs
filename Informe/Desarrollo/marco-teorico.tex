@@ -301,8 +301,11 @@ escena debe reducirse a una representación espacial de baja dimensión que cons
 ubicación aproximada y la urgencia de los obstáculos. En v0, esta reducción se realiza
 particionando la imagen en regiones de interés y calculando estadísticas por región.
 
-La imagen de dimensiones $W\times H$ se divide en una grilla de $R\times C$ regiones de
-interés (ROI). Las fronteras de cada ROI se calculan mediante división entera uniforme:
+La imagen tiene $W$ píxeles de ancho y $H$ píxeles de alto. Se divide en una grilla
+de $R$ filas y $C$ columnas de regiones de interés (ROI). En las expresiones siguientes,
+$k$ identifica los bordes entre columnas y $j$ los bordes entre filas, incluyendo
+los límites exteriores de la imagen. Sus posiciones se calculan mediante división
+entera uniforme:
 \begin{equation}
   x_c^{(k)} = \left\lfloor \frac{k\,W}{C} \right\rfloor,\quad k=0,\ldots,C;
   \qquad
@@ -312,7 +315,8 @@ interés (ROI). Las fronteras de cada ROI se calculan mediante división entera 
 La ecuación~\ref{eq:roi-edges} distribuye el error de cuantización entre celdas, de modo que
 regiones adyacentes difieran a lo sumo en un píxel \cite{gonzalez2018digital}.
 
-Para cada ROI$(r,c)$ se recorren los píxeles válidos dentro del rango $[z_{\min},z_{\max}]$ y
+Para cada ROI$(r,c)$, donde $r$ es el índice de fila y $c$ el índice de columna,
+se recorren los píxeles válidos dentro del rango $[z_{\min},z_{\max}]$ y
 se acumulan:
 \begin{equation}
   \bar{z}_{r,c} =
