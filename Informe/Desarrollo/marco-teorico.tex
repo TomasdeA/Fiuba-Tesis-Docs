@@ -780,76 +780,14 @@ con:
   \label{eq:jacobi-angle}
 \end{equation}
 
-\subsubsection{Robustez ante suelo parcialmente visible}
+\subsubsection{Altura de cámara respecto del suelo}
 
-Cuando la cámara apunta al frente, el suelo puede ocupar una fracción pequeña de la nube.
-Una métrica de calidad respecto del total de puntos penalizaría escenas donde el piso es
-visible solo en una banda inferior. Para resolverlo se restringe el muestreo a una banda
-candidata:
-\begin{equation}
-  \mathcal{B} =
-  \left\{i:\;Y^*-\delta_l\leq Y_i\leq Y^*+\delta_h\right\},
-  \label{eq:floor-band}
-\end{equation}
-donde $Y^*$ se obtiene mediante un histograma de alturas. La calidad se calcula en relación
-con esa banda:
-\begin{equation}
-  \rho =
-  \frac{|\text{inliers}\cap\mathcal{B}|}{|\mathcal{B}|}.
-  \label{eq:relative-quality}
-\end{equation}
-Además, como el error axial del D435 crece con la distancia \cite{IntelRealSenseDepthTuning},
-la tolerancia puede variar por punto:
-\begin{equation}
-  \varepsilon_i =
-  \max\left(\varepsilon,\;k\lVert\mathbf{p}_i\rVert\right).
-  \label{eq:variable-tol}
-\end{equation}
-Con este criterio, el plano no se estima a partir de toda la nube por igual. La búsqueda se
-concentra en la región donde es esperable observar el piso y evalúa la calidad dentro de esa
-región, incorporando además una tolerancia compatible con el ruido de profundidad.
-
-La combinación de estos recursos y sus condiciones de aceptación se describen en la
-Sección~\ref{sec:metodo-v1-suelo}.
-
-\subsubsection{Clasificación geométrica y región superior excluida}
-
-Una vez obtenido el plano, la distancia con signo permite separar los puntos compatibles con
-el suelo de los obstáculos. Se etiqueta como suelo un punto dentro de la tolerancia o situado
-por debajo del plano estimado. Entre los restantes, los puntos cuya coordenada satisface
-$Y<-\Delta_c$ se asignan a una región superior excluida. Los demás se conservan como obstáculos.
-
-Esta región no constituye una detección semántica de techos. Reúne cualquier medición situada
-más de $\Delta_c$ por encima de la cámara y puede contener ramas, carteles u otros elementos
-elevados. Se mantiene el término \texttt{CEILING} únicamente al referirse a la etiqueta del
-mensaje o del código. Estos puntos se excluyen tanto de la nube de obstáculos como de la
-evidencia libre enviada al mapa. El efecto de este descarte se analiza en el
-Capítulo~\ref{chap:resultados}, dado que la clasificación y la posterior proyección 2D pueden
-perder información sobre obstáculos elevados.
-
-La Sección~\ref{sec:metodo-v1-suelo} aplica esta clasificación a escenas reales y precisa la
-hipótesis de montaje utilizada para excluir la región superior.
-
-\subsubsection{Realimentación de la altura de cámara}
-
-La distancia del origen al plano estimado proporciona una medición de la altura de la cámara.
-Para impedir que errores aislados modifiquen bruscamente la grilla, esta estimación solo se
-acepta cuando el plano supera requisitos de calidad, cantidad de inliers e inclinación. La
-altura aceptada se filtra y se limita el cambio por actualización. Una medición que se aleja del
-valor filtrado más que el umbral de salto inicia un candidato de cambio, mientras se conserva la
-altura anterior. Si varias estimaciones admitidas son coherentes con ese candidato, el cambio se
-confirma y se habilita una transición gradual con mayor respuesta y mayor paso máximo. Si una
-estimación difiere del candidato más que la tolerancia de consistencia, la confirmación comienza
-nuevamente. El seguimiento normal se recupera cuando la diferencia entre la medición y la altura
-filtrada vuelve a quedar dentro del umbral de salto.
-
-El valor resultante actualiza $Y_{\max}$, el límite inferior físico de la codificación espacial,
-sumando un margen a la altura estimada. El límite superior físico, $Y_{\min}$, permanece fijo.
-La distinción se debe a que el eje $Y$ crece hacia abajo desde la cámara. De este modo, las cinco
-filas se distribuyen entre la región superior protegida y el suelo observado. Esta realimentación
-modifica la asignación vertical, pero no altera la matriz final de 5 filas por 10 columnas.
-
-El procedimiento de aceptación y filtrado se describe en la Sección~\ref{sec:metodo-v1-altura}.
+La distancia perpendicular del origen al plano estimado proporciona una medición de la altura
+de cámara. Con una normal unitaria, esa distancia corresponde a la magnitud del término
+independiente del plano. La altura ofrece una referencia métrica para distribuir las bandas
+verticales de una representación compacta. La política de aceptación y actualización se
+desarrolla en la Sección~\ref{sec:metodo-v1-altura}, y sus controles temporales se concretan
+en la Sección~\ref{sec:impl-altura}.
 
 % ---------------------------------------------------------------
 \section{Fundamentos de la versión v2: odometría, mapa local y conciencia espacial}
@@ -1150,13 +1088,11 @@ discreta del segmento formada por celdas contiguas, que puede omitir algunas de 
 la recta llega a tocar. Esta construcción evita calcular intersecciones en punto
 flotante.
 
-En este sistema se aplican dos casos según la clase del primer retorno seleccionado en cada sector
-angular. Si corresponde a un obstáculo, las celdas intermedias reciben evidencia libre y la celda
-final recibe evidencia ocupada. Si corresponde al suelo, tanto las celdas intermedias como la final
-reciben evidencia libre. La región superior excluida no genera rayos, y la ausencia de retorno en
-un sector tampoco se interpreta como espacio libre ni se extrapola hasta el alcance máximo. Para
-no acumular evidencia de forma excesiva, una celda recibe evidencia libre como máximo una vez por
-cuadro.
+La clase del retorno permite distinguir dos aportes geométricos: el recorrido anterior
+a una superficie observada y la celda que contiene esa superficie. La Figura~\ref{fig:mt-bresenham-rayos}
+ilustra un retorno ocupado y uno libre. La selección del primer retorno, la protección de
+memoria y la deduplicación de actualizaciones se describen en la
+Sección~\ref{sec:metodo-v2-ocupacion}.
 
 La Figura~\ref{fig:mt-bresenham-rayos} muestra la discretización espacial de ambos casos. La
 línea azul une, en orden, los centros de las celdas seleccionadas por Bresenham desde la cámara
@@ -1173,17 +1109,14 @@ real, no en un punto artificial ubicado en el límite del rango.
   \label{fig:mt-bresenham-rayos}
 \end{figure}
 
-\subsubsection{Ventana local deslizante y olvido espacial}
+\subsubsection{Ventana local y memoria espacial}
 
-La ventana se centra en la posición estimada del usuario y conserva sus ejes alineados con
-\texttt{odom}. Cuando la odometría indica una traslación, su contenido se desplaza una cantidad
-entera de celdas y las nuevas regiones se reinicializan con prior neutro. Un acumulador conserva
-los desplazamientos menores que el tamaño de celda hasta completar una celda. Un giro cambia la
-transformación de las observaciones nuevas al marco común, pero no rota la ventana.
-
-El radio de olvido reinicializa además las celdas demasiado alejadas del sensor, aunque todavía
-pertenezcan a la ventana. Ambos mecanismos limitan espacialmente la memoria. Su aplicación se
-describe en la Sección~\ref{sec:metodo-v2-ocupacion}.
+Una ventana local acota la superficie representada alrededor de la posición del sensor.
+Al desplazarse esa región, es necesario conservar la correspondencia espacial de las
+observaciones que permanecen dentro de ella y distinguir las regiones nuevas de las ya
+observadas. Los límites de la ventana y un radio de memoria permiten restringir el historial
+al entorno inmediato. La política de corrimiento y reinicialización se describe en la
+Sección~\ref{sec:metodo-v2-ocupacion}.
 
 \subsubsection{Filtrado espacial y temporal}
 
@@ -1208,12 +1141,11 @@ salida.
 
 \subsubsection{Conciencia espacial y tiempo hasta colisión}
 
-La capa de conciencia espacial evalúa riesgos fuera del campo frontal ya comunicado por la
-grilla háptica. Para no interpretar ruido aislado como un objeto, las celdas suficientemente
-ocupadas pueden agruparse en componentes conexas y descartarse los grupos sin soporte espacial.
-Esta operación es una heurística: mejora robustez ante activaciones aisladas, pero puede omitir
-obstáculos delgados. El efecto de sus umbrales sobre la detección se analiza en el
-Capítulo~\ref{chap:resultados}.
+La evaluación de riesgo relaciona la ocupación con la posición y el movimiento del usuario.
+Una celda puede conservar un obstáculo sin que exista acercamiento hacia él. Por eso, además
+de la separación geométrica, se considera la componente de velocidad dirigida hacia la
+ocupación. La selección de candidatos fuera del campo frontal se establece en la
+Sección~\ref{sec:metodo-v2-riesgo}.
 
 Para cada celda candidata se calcula su posición relativa respecto de la pose del usuario y se
 descarta si cae dentro de la apertura frontal observable, región ya atendida
@@ -1278,22 +1210,10 @@ resultado experimental.
   \label{fig:mt-riesgo-ttc}
 \end{figure}
 
-\subsubsection{Fusión háptica con riesgo contextual}
-
-En v2, la salida háptica ya no representa únicamente la percepción frontal instantánea. La
-grilla frontal sigue codificando distancia a obstáculos en el campo visual, mientras que la
-conciencia espacial aporta señales semánticas de riesgo lateral y posterior. La fusión se
-realiza por máximo de intensidad: si una celda ya está activa por percepción frontal, una
-señal contextual solo la aumenta si su intensidad es mayor.
-
-La asignación de cada región a columnas concretas y la retención breve de la última advertencia
-son decisiones del método descriptas en la Sección~\ref{sec:metodo-v2-fusion}.
-
-Esta regla conserva el mayor valor numérico sin promediar señales, pero no demuestra por sí
-sola que se conserve el riesgo físicamente más urgente: la intensidad frontal deriva de
-distancia y la contextual de TTC. Su comparación presupone que ambas escalas 0--100 fueron
-calibradas de manera compatible. Asimismo, la codificación posterior en columnas centrales es
-una convención que debe verificarse con usuarios y con el dispositivo físico del proyecto.
+Las relaciones anteriores describen una intensidad contextual basada en movimiento,
+mientras que la intensidad frontal deriva de distancia. La regla que combina ambas señales
+y sus condiciones de interpretación se presentan en la
+Sección~\ref{sec:metodo-v2-fusion}.
 
 \subsection{Métricas de evaluación para percepción y mapeo}
 \label{sec:mt-metrics}
