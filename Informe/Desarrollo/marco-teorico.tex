@@ -161,8 +161,7 @@ la aplica internamente para entregar $D(u,v)$ a ambas versiones. v1 vuelve a con
 obtener $X$ e $Y$. En v0, cada píxel permanece en coordenadas de imagen y se agrega
 directamente dentro de su ROI. En v1 puede procesarse un píxel cada $s$ posiciones en ambas
 direcciones. Este \emph{pixel stride} reduce
-aproximadamente la cantidad de proyecciones por un factor $s^2$. No debe confundirse con la
-grilla de vóxeles, que agrupa puntos después de proyectarlos al espacio tridimensional.
+aproximadamente la cantidad de proyecciones por un factor $s^2$.
 
 \subsubsection{Limitaciones por superficies especulares e iluminación intensa}
 
@@ -713,45 +712,6 @@ de confianza probabilístico:
 Para evitar tolerancias degeneradas, el método debe limitar el resultado a un intervalo físico
 plausible y prever un valor de respaldo cuando la estimación no resulte confiable. Los límites
 adoptados se especifican en la Sección~\ref{sec:metodo-v1-suelo}.
-
-\subsubsection{Submuestreo por grilla de vóxeles}
-
-Una nube a plena resolución puede contener cientos de miles de puntos. Como el conteo de
-inliers de RANSAC escala linealmente con la cantidad de puntos, una estrategia habitual de
-reducción es el submuestreo por grilla de vóxeles: el espacio se divide en celdas cúbicas de
-lado $s$ y cada punto $\mathbf{p}_i=(x_i,y_i,z_i)$ se asigna a la clave discreta
-\[
-  \mathbf{k}_i =
-  \left(\left\lfloor \frac{x_i}{s} \right\rfloor,
-        \left\lfloor \frac{y_i}{s} \right\rfloor,
-        \left\lfloor \frac{z_i}{s} \right\rfloor\right).
-\]
-Los puntos que caen en una misma celda $V_{\mathbf{k}}$ se reemplazan por un único
-representante. Una elección habitual consiste en utilizar el promedio aritmético por coordenada,
-\[
-  \bar{\mathbf{p}}_{\mathbf{k}} =
-  \frac{1}{N_{\mathbf{k}}}
-  \sum_{\mathbf{p}_i \in V_{\mathbf{k}}} \mathbf{p}_i,
-\]
-es decir, el centroide de las muestras del vóxel \cite{hornung2013octomap}. Como se esquematiza
-en la Figura~\ref{fig:mt-voxel-grid-centroides}, solo los puntos contenidos en una celda ocupada
-aportan al representante de esa celda. No se conserva el mínimo, el máximo ni la profundidad más
-cercana: el filtro suaviza localmente la nube y reduce la cantidad de puntos. Esta propiedad es
-apropiada para estimar geometría dominante, como el plano del suelo, pero puede atenuar detalles
-pequeños si se usara como representación final de obstáculos.
-
-La conveniencia de aplicar esta reducción depende del objetivo: es útil para estimar geometría
-dominante, pero no necesariamente para conservar obstáculos pequeños. La alternativa escogida
-para el recorrido activo se explicita en la Sección~\ref{sec:metodo-v1-proyeccion}.
-
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=0.88\textwidth]{_Imagenes/mapeo/ransac/voxel_grid_centroides_3d.png}
-  \caption{Esquema tridimensional de submuestreo por grilla de vóxeles. Los puntos originales
-  dentro de cada celda ocupada se reemplazan por un único representante ubicado en el centroide
-  de las muestras. Elaboración propia.}
-  \label{fig:mt-voxel-grid-centroides}
-\end{figure}
 
 \subsubsection{RANSAC y refinamiento por mínimos cuadrados}
 

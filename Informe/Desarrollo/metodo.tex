@@ -176,16 +176,11 @@ fotograma no se observaron mediciones positivas inferiores a $z_{\min}$.
   \label{fig:metodo-candidatos-v1-R01}
 \end{figure}
 
-La reducción por vóxeles se implementó para regularizar la densidad de los puntos usados
-en la búsqueda del plano: cada volumen agrupa sus muestras en un centroide. Esta alternativa puede
-reducir el trabajo de RANSAC, pero añade el costo de agrupar la nube y no reduce por sí misma el
-refinamiento ni la clasificación final, que utilizan los puntos originales. El perfil adoptado
-mantiene desactivada esa reducción y combina submuestreo de píxeles con un límite de puntos en la
-banda candidata. Son controles distintos: el primero reduce la entrada de toda la cadena, y el
-segundo acota la búsqueda de suelo. La configuración se documenta en el
-Capítulo~\ref{chap:implementacion}. El protocolo de comparación de estas alternativas en la PC de
-desarrollo y Raspberry Pi~5 se presenta en el Capítulo~\ref{chap:experimentos}, y su costo y calidad
-geométrica se analizan en el Capítulo~\ref{chap:resultados}.
+El perfil adoptado combina submuestreo de píxeles con un límite de puntos en la banda
+candidata. El primero reduce la entrada de toda la cadena y el segundo acota la búsqueda
+de suelo. Su configuración se documenta en el Capítulo~\ref{chap:implementacion}, y el
+costo del perfil se mide junto con la calidad de sus salidas en el
+Capítulo~\ref{chap:experimentos}.
 
 \subsection{Alineación con gravedad}
 \label{sec:metodo-v1-gravedad}
