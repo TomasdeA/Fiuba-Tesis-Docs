@@ -195,7 +195,7 @@ conservan como diagnóstico de movimiento. Los coeficientes y umbrales utilizado
 en el Capítulo~\ref{chap:implementacion}.
 
 En la Figura~\ref{fig:metodo-gravity-alignment} se observa el efecto de esta transformación sobre
-E1-G, configuración con una superficie elevada. Antes de la alineación, la vertical de la nube depende
+E1-G, configuración con una superficie elevada sin apoyo inferior visible. Antes de la alineación, la vertical de la nube depende
 de la orientación de la cámara. Después, los puntos se expresan respecto de la gravedad y el eje
 óptico conserva la inclinación física con la que fue adquirida la escena. La transformación no
 fuerza el piso a ser horizontal: la pendiente residual, debida a la escena o al error de estimación,
@@ -217,7 +217,6 @@ descomposición de Euler del cuaternión conjunto.
   \label{fig:metodo-gravity-alignment}
 \end{figure}
 
-\begin{samepage}
 \subsection{Estimación robusta del suelo}
 \label{sec:metodo-v1-suelo}
 
@@ -227,7 +226,33 @@ suelo se busca en una banda inferior de la nube, no alrededor del origen de la c
 combina una banda candidata, tolerancia dependiente del ruido, RANSAC y validación geométrica. Los
 fundamentos de estas operaciones se presentan en la Sección~\ref{sec:mt-ground-detection}.
 
-\end{samepage}
+
+Cuando la cámara apunta al frente, el suelo puede ocupar una fracción pequeña de la nube.
+Una métrica de calidad respecto del total de puntos penalizaría escenas donde el piso es
+visible solo en una banda inferior. Para resolverlo se restringe el muestreo a una banda
+candidata:
+\begin{equation}
+  \mathcal{B} =
+  \left\{i:\;Y^*-\delta_l\leq Y_i\leq Y^*+\delta_h\right\},
+  \label{eq:floor-band}
+\end{equation}
+donde $Y^*$ se obtiene mediante un histograma de alturas. La calidad se calcula en relación
+con esa banda:
+\begin{equation}
+  \rho =
+  \frac{|\text{inliers}\cap\mathcal{B}|}{|\mathcal{B}|}.
+  \label{eq:relative-quality}
+\end{equation}
+Además, como el error axial del D435 crece con la distancia \cite{IntelRealSenseDepthTuning},
+la tolerancia puede variar por punto:
+\begin{equation}
+  \varepsilon_i =
+  \max\left(\varepsilon,\;k\lVert\mathbf{p}_i\rVert\right).
+  \label{eq:variable-tol}
+\end{equation}
+Con este criterio, el plano no se estima a partir de toda la nube por igual. La búsqueda se
+concentra en la región donde es esperable observar el piso y evalúa la calidad dentro de esa
+región, incorporando además una tolerancia compatible con el ruido de profundidad.
 
 La Figura~\ref{fig:metodo-gravity-alignment} ilustra también esta etapa. Los puntos
 magenta son los inliers que sostienen la hipótesis de suelo y la línea negra discontinua es una
@@ -255,13 +280,11 @@ continúa explicando la nube actual con suficiente soporte. Esta caché temporal
 intermitencias sin convertir el plano en una constante: si deja de cumplir los criterios de
 calidad, se vuelve a ejecutar la estimación robusta.
 
-La Figura~\ref{fig:metodo-flujo-estimador-suelo} resume el procedimiento adoptado. La nube de
-entrada debe contener al menos diez puntos: por debajo de ese mínimo el estimador retorna sin
-clasificar y deja vacías las particiones de suelo, obstáculos y región superior. Para las entradas
-que superan ese control, los diagnósticos y el submuestreo opcional se calculan en paralelo. Si
-la nube preparada para la búsqueda resulta insuficiente, RANSAC no produce un candidato válido o
-falla la validación geométrica, se ejecuta la clasificación sin plano de suelo: no se asignan
-puntos a suelo, pero sí se separan obstáculos y región superior.
+La Figura~\ref{fig:impl-flujo-estimador-suelo-detallado}, reúne el procedimiento y sus ramas de
+fallo. La nube de entrada debe contener al menos diez puntos: por debajo de ese mínimo el estimador
+retorna sin clasificar y deja vacías las particiones de suelo, obstáculos y región superior. Si
+RANSAC no produce un candidato válido o falla la validación geométrica, se ejecuta la clasificación
+sin plano de suelo: no se asignan puntos a suelo, pero sí se separan obstáculos y región superior.
 
 El refinamiento conserva el plano inicial si reúne menos de tres inliers o si el ajuste por
 mínimos cuadrados no entrega un plano válido. Así, un fallo de esa operación no elimina por sí
@@ -269,16 +292,6 @@ solo una hipótesis ya aceptada. Si el plano almacenado todavía explica la obse
 tolerancia usada para clasificar suelo, se refina sobre la nube actual, con ese mismo respaldo,
 y se vuelve a validar, evitando la búsqueda RANSAC cuando sigue siendo aceptable. El plano
 aceptado reemplaza el almacenado. Si la revalidación falla, se ejecuta la búsqueda completa.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.60\textwidth,height=0.64\textheight,keepaspectratio]{_Imagenes/metodo/RANSAC/RANSAC-diagram.png}
-  \caption{Esquema conceptual de estimación del suelo: preparación de candidatos y tolerancia,
-  reutilización de un plano anterior válido o búsqueda mediante RANSAC, validación y refinamiento,
-  y clasificación geométrica con o sin plano. Las condiciones de retorno y el tratamiento del
-  refinamiento se detallan en el Capítulo~\ref{chap:implementacion}.}
-  \label{fig:metodo-flujo-estimador-suelo}
-\end{figure}
 
 La Figura~\ref{fig:metodo-ground-ceiling-classification} muestra las particiones resultantes sobre
 una escena real.
@@ -302,10 +315,16 @@ una escena real.
   \label{fig:metodo-ground-ceiling-classification}
 \end{figure}
 
-La clasificación utiliza los tres conjuntos definidos en la Sección~\ref{sec:mt-ground-detection}.
-Solo la partición de obstáculos alimenta la grilla háptica. La región superior también se excluye
-de la evidencia libre destinada al mapa. El descarte solo es válido para un montaje en el que
-esa región queda fuera del volumen corporal protegido. Las condiciones de prueba se especifican
+La distancia firmada al plano permite separar suelo y obstáculos. Se etiqueta como suelo un
+punto dentro de la tolerancia o situado por debajo del plano estimado. Entre los restantes,
+los puntos con $Y<-\Delta_c$ forman la región superior excluida y los demás se conservan como
+obstáculos. Solo esta última partición alimenta la grilla háptica.
+
+La región superior puede contener ramas, carteles u otros elementos elevados, por lo que no
+constituye una detección semántica de techos. El término \texttt{CEILING} designa únicamente
+la etiqueta del mensaje o del código. Estos puntos se excluyen de la nube de obstáculos y de
+la evidencia libre enviada al mapa. El descarte presupone que la región queda fuera del
+volumen corporal protegido para el montaje utilizado. Las condiciones de prueba se precisan
 en el Capítulo~\ref{chap:experimentos}.
 
 El panel (b) de la Figura~\ref{fig:metodo-ground-ceiling-classification} permite observar esta
@@ -321,7 +340,7 @@ pero irrelevante, aun cuando la superficie sea cercana y no corresponda al techo
 \subsection{Altura de cámara como realimentación geométrica}
 \label{sec:metodo-v1-altura}
 
-El plano de suelo también permite estimar la altura de la cámara. Esa magnitud se filtra antes de
+El plano de suelo también permite estimar la altura perpendicular de la cámara. Esa magnitud se filtra antes de
 ser utilizada: se rechazan saltos incompatibles, se limita el cambio máximo por actualización y se
 publica solo cuando la variación supera un umbral. Además, la altura se actualiza únicamente si el
 plano de suelo cumple condiciones más estrictas de inclinación, calidad e inliers que las usadas
@@ -513,7 +532,9 @@ Para completar el espacio situado entre el sensor y las superficies observadas, 
 suelo y obstáculo se agrupan en 360 sectores angulares. En cada sector se conserva únicamente el
 retorno más cercano y se traza un rayo de Bresenham hasta su celda. Las celdas anteriores al retorno
 reciben evidencia libre. La celda final conserva la actualización directa correspondiente a suelo
-u obstáculo. Si el recorrido encuentra una celda ocupada en el cuadro actual o con log-odds acumulado
+u obstáculo. La región superior excluida no genera rayos. Los sectores sin retorno permanecen
+sin actualización libre y no se extrapolan hasta el alcance máximo. Si el recorrido encuentra
+una celda ocupada en el cuadro actual o con log-odds acumulado
 positivo, se detiene antes de modificarla o de completar espacio libre detrás de ella.
 
 Las celdas libres también se deduplican. Así, durante una misma actualización, cada celda recibe
@@ -549,7 +570,9 @@ lo observado. Es una referencia visual estimada por el sistema, no una medición
 del entorno. En operación, el mapa local mantiene sus ejes y su tamaño, mientras que su origen
 cambia en odometría. La trayectoria completa se dibuja para visualizar el movimiento, pero no forma parte
 de la memoria de ocupación: puede extenderse fuera de la ventana aunque allí ya no se conserve
-ocupación.
+ocupación. Las ventanas de la figura muestran, en orden de lectura, la reconstrucción inicial,
+el instante posterior a la alarma derecha, el alejamiento con centro en
+$X\simeq\SI{-7}{\metre}$ y el final del recorrido.
 
 \begin{figure}[H]
 \centering
@@ -563,6 +586,7 @@ ocupación.
 
 La capa de conciencia espacial selecciona las celdas que superan el umbral de ocupación, las
 agrupa con vecindad de ocho conexiones y descarta componentes sin el soporte espacial mínimo.
+Este control reduce activaciones aisladas, pero puede omitir obstáculos delgados.
 Cada componente restante se evalúa respecto de la pose y la velocidad del usuario. La región
 contextual sigue la apertura frontal comunicada por el codificador e incluye un margen de
 solapamiento hacia el interior de sus bordes, para evitar una franja sin cobertura entre ambas
@@ -609,8 +633,12 @@ Esta regla mantiene una propiedad de la salida lógica: una intensidad mayor nun
 por la llegada de otra capa de información. La señal contextual complementa a la frontal cuando el
 obstáculo ya no está en el campo comunicado, pero no anula la respuesta instantánea ante obstáculos
 visibles.
-La comparación entre ambas escalas y la interpretación del canal posterior conservan las
-limitaciones perceptuales expuestas en esa sección.
+
+La intensidad frontal deriva de distancia y la contextual de TTC. Por eso, conservar el
+mayor valor numérico no establece que se comunique la urgencia físicamente mayor: esa
+interpretación requiere calibrar ambas escalas 0--100 de manera compatible. La asignación
+posterior a columnas centrales también necesita validación perceptual con el dispositivo
+físico y sus usuarios, correspondiente a la segunda etapa del proyecto.
 
 \section{Síntesis del método resultante}
 \label{sec:metodo-alcance}
@@ -626,6 +654,13 @@ misma adquisición. El píxel de profundidad es una entrada común a las version
 3D, clasificación y agrupamiento angular pertenecen a v1 y se conservan en v2. La memoria del
 mapa y la evaluación contextual son incorporaciones de v2. La advertencia posterior se muestra
 en un segundo instante, cuando la ubicación observada permanece en memoria.
+
+El píxel $(564,274)$ tiene profundidad axial \SI{2.803}{\metre}. Su punto alineado se
+clasifica como obstáculo, contribuye a la celda $(3,4)$ de \texttt{DepthGrid} y se proyecta
+en la celda inicial $(49,75)$ del mapa, con índices desde cero. La celda angular agrega
+105 puntos y tiene mínimo \SI{2.401}{\metre}: el punto señalado contribuye, pero no determina
+ese mínimo. En el segundo instante, la misma ubicación participa en el riesgo posterior
+y aumenta las columnas centrales de \texttt{HapticGrid}.
 
 \begin{figure}[H]
 \centering
