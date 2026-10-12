@@ -90,9 +90,9 @@ saturada de la Figura~\ref{fig:mt-distancia-intensidad}.
 El tercer panel de la Figura~\ref{fig:metodo-reduccion-v0-casos-limite} muestra esta transformación
 sobre la \texttt{DepthGrid} real de E1-A. Para representar exclusivamente el comando comunicado,
 tanto una celda sin evidencia como una medición situada fuera del alcance háptico se visualizan con
-intensidad cero. En el mensaje, una celda sin mediciones válidas queda inactiva; una medición
-válida más allá del alcance de estimulación permanece en \texttt{DepthGrid}, aunque produzca
-intensidad cero. La representación de ambos estados se detalla en el
+intensidad cero. La distinción entre ausencia de mediciones y una distancia válida fuera del
+alcance háptico se conserva en \texttt{DepthGrid}; ambas producen el mismo comando nulo en
+\texttt{HapticGrid}. El contrato de estos mensajes se precisa en el
 Capítulo~\ref{chap:implementacion}.
 
 Esta línea base permitió aislar dos problemas: la activación persistente del suelo, porque el piso
