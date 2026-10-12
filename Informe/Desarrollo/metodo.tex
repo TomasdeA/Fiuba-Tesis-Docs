@@ -64,13 +64,7 @@ representación pueda atribuirse al método y no a una disposición diferente de
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/reduccion_v0_R01_fase_inicial/salida/reduccion_v0_R01_fase_inicial.png}
-  \caption[Reducción v0 de la configuración E1-A]{Reducción de la configuración inicial
-  multirrango E1-A a una
-  \texttt{DepthGrid} de $5\times10$. A señala la medición válida más próxima a $z_{\min}$. B señala una
-  distancia intermedia. C señala una región compuesta exclusivamente por muestras mayores que
-  $z_{\max}$. v0 descarta estas últimas y publica la celda C sin evidencia. El tercer panel muestra
-  la \texttt{HapticGrid}: las distancias se convierten a intensidad y las celdas que no producen
-  estimulación se representan con valor cero.}
+  \caption[Reducción v0 de E1-A]{Reducción v0 de E1-A. A: mínimo próximo a $z_{\min}$. B: distancia intermedia. C: muestras superiores a $z_{\max}$, sin evidencia publicada. Abajo: intensidad lógica.}
   \label{fig:metodo-reduccion-v0-casos-limite}
 \end{figure}
 
@@ -122,13 +116,7 @@ en orden las decisiones que producen esta salida.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/reduccion_v1_R01_fase_inicial/salida/reduccion_v1_R01_fase_inicial.png}
-  \caption[Reducción v1 alineada y filtrada]{Reducción v1 del mismo instante de E1-A usado en
-  v0. Arriba se proyecta angularmente la nube ya alineada con la gravedad y se muestran
-  exclusivamente puntos clasificados como obstáculos: el suelo y la región superior ya fueron
-  retirados. En el centro, la \texttt{DepthGrid} publicada conserva la mínima distancia radial por
-  sector angular y banda vertical respecto del suelo. Los sectores sin obstáculos se representan
-  en blanco. Abajo se muestra la \texttt{HapticGrid} resultante, lo que permite observar directamente
-  qué activaciones desaparecen respecto de v0 después del filtrado geométrico.}
+  \caption[Reducción v1 de E1-A]{Salida v1 sobre el mismo instante de E1-A: nube de obstáculos alineada, \texttt{DepthGrid} angular e intensidad lógica. Las celdas sin obstáculos se muestran en blanco.}
   \label{fig:metodo-reduccion-v1-filtrado}
 \end{figure}
 
@@ -184,11 +172,7 @@ fotograma no se observaron mediciones positivas inferiores a $z_{\min}$.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/candidatos_geometricos_v1_R01/salida/candidatos_geometricos_v1_R01_fase4.png}
-  \caption[Continuidad y diferencias entre la reducción de v0 y v1]{Continuidad y diferencias
-  entre v0 y v1 sobre E1-D. El control de validez y rango se realiza en ambos casos con la
-  profundidad axial $Z$ del sensor. v0 acumula inmediatamente esas muestras en regiones de imagen.
-  v1 las retroproyecta a 3D, alinea la nube con la gravedad y utiliza geometría métrica antes de
-  construir la grilla. Las lecturas lejanas no se incorporan como obstáculos.}
+  \caption[Preparación de mediciones en v0 y v1]{Control de rango común en E1-D y recorridos posteriores: reducción en regiones de imagen para v0 y procesamiento geométrico para v1.}
   \label{fig:metodo-candidatos-v1-R01}
 \end{figure}
 
@@ -234,16 +218,7 @@ descomposición de Euler del cuaternión conjunto.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/alineacion_gravedad_R01/salida/alineacion_gravedad_R01_fase8_planos.png}
-  \caption[Alineación con gravedad y estimación del plano de suelo]{Alineación con gravedad
-  sobre E1-G, configuración con una superficie elevada sin apoyo
-  inferior visible. Se
-  muestran el fotograma de profundidad y los mismos inliers del plano de suelo antes y después de
-  aplicar la alineación estimada con el acelerómetro. Las vistas laterales permiten observar la
-  corrección de pitch y las frontales, la de roll. El resto de la nube se representa en gris solo
-  como contexto. La línea negra discontinua representa una sección del plano ajustado. El punto
-  negro indica la posición de la cámara y la flecha azul, la orientación de su eje óptico $Z$ antes
-  y después de expresarlo respecto de la gravedad. Las vistas frontales añaden el eje físico $X$ en
-  rojo para hacer visible la corrección de roll.}
+  \caption[Alineación gravitacional y plano de suelo]{Alineación de E1-G. Los mismos inliers se muestran antes y después de la rotación. Gris: contexto. Línea negra: plano ajustado. Punto negro: cámara. Flechas azules: eje óptico $Z$. Eje rojo: $X$ físico. Las vistas laterales y frontales muestran pitch y roll.}
   \label{fig:metodo-gravity-alignment}
 \end{figure}
 
@@ -328,7 +303,7 @@ una escena real.
     \caption{Puntos descartados como región superior}
     \label{fig:metodo-ceiling-cut}
   \end{subfigure}
-  \caption{Clasificación geométrica de la nube alineada antes de construir la grilla háptica.}
+  \caption[Clasificación geométrica de la nube alineada]{Clasificación geométrica de la nube alineada antes de construir la grilla háptica.}
   \label{fig:metodo-ground-ceiling-classification}
 \end{figure}
 
@@ -379,6 +354,7 @@ La Figura~\ref{fig:metodo-realimentacion-altura} resume el filtrado y la actuali
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Imagenes/metodo/Altura/Altura.png}
+  \caption[Realimentación de altura]{Aceptación, filtrado y publicación de altura, con confirmación de cambios grandes y conservación del valor anterior ante rechazo.}
   \label{fig:metodo-realimentacion-altura}
 \end{figure}
 
@@ -416,7 +392,7 @@ los sectores angulares y las bandas verticales que producen el contrato de grill
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/codificacion_angular/salida/codificacion_angular.png}
-  \caption{Codificación angular y vertical de una nube en una \texttt{DepthGrid} de
+  \caption[Codificación angular y vertical de la nube en v1]{Codificación angular y vertical de una nube en una \texttt{DepthGrid} de
   5 filas por 10 columnas.}
   \label{fig:metodo-codificacion-angular}
 \end{figure}
@@ -469,9 +445,7 @@ y la gestión del búfer se documentan en el Capítulo~\ref{chap:implementacion}
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.86\textwidth]{__Graficos/metodo/sincronizacion_temporal/salida/sincronizacion_temporal.png}
-  \caption{Asociación temporal en el caso normal. Para ubicar la observación en el marco
-  odométrico se interpola entre las poses vecinas $o_3$ y $o_4$, evaluando la pose en el sello
-  de la observación.}
+  \caption[Asociación temporal pose--nube]{Interpolación entre $o_3$ y $o_4$ para transformar la observación con una pose correspondiente a su sello.}
   \label{fig:metodo-sincronizacion-temporal}
 \end{figure}
 
@@ -518,11 +492,7 @@ las naranjas son el aporte exclusivo del trazado de rayos y las rojas son destin
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/evidencia_ocupada_libre/salida/evidencia_ocupada_libre_R01.png}
-  \caption[Evidencia ocupada y libre]{De izquierda a derecha se muestran la profundidad cruda, la
-  clasificación tridimensional y la actualización 2D resultante. La fila superior corresponde a E1-C: ante la
-  persona cercana, el trazado de rayos aporta las celdas libres comprendidas entre el sensor y el primer
-  retorno. La fila inferior corresponde a E1-G: el suelo medido detrás de la estructura elevada
-  permanece como evidencia libre directa.}
+  \caption[Evidencia ocupada y libre]{Profundidad, clasificación 3D y evidencia 2D. Arriba: E1-C, con espacio libre por rayos. Abajo: E1-G, con suelo observado detrás de la estructura.}
   \label{fig:metodo-evidencia-ocupada-libre}
 \end{figure}
 
@@ -589,11 +559,7 @@ ocupación.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{__Graficos/metodo/riesgo_R03/salida/ventana_trayectoria.png}
-\caption{Mapa acumulado del recorrido (arriba) y ventanas locales (debajo), en los mismos
-ejes de odometría. Las ventanas muestran, en orden de lectura, la reconstrucción inicial,
-el instante posterior a la alarma derecha, el alejamiento con centro en $X \simeq \SI{-7}{\metre}$
-y el final del recorrido. La línea verde representa el camino recorrido y los cuadrados
-delimitan las ventanas locales. Todas las vistas comparten los límites de los ejes.}
+\caption[Trayectoria y ventana local]{Mapa acumulado y ventanas locales con ejes y escala comunes. La línea verde muestra la trayectoria y los cuadrados delimitan la ventana.}
 \label{fig:metodo-ventana-trayectoria}
 \end{figure}
 
@@ -669,14 +635,7 @@ en un segundo instante, cuando la ubicación observada permanece en memoria.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{__Graficos/metodo/riesgo_R03/salida/trazabilidad_observacion.png}
-\caption{Trazabilidad de una medición hasta la memoria y la salida lógica. El píxel $(564,274)$
-tiene profundidad axial \SI{2.803}{\metre}. Su punto alineado está clasificado como obstáculo,
-contribuye a la celda $(3,4)$ de \texttt{DepthGrid} y se proyecta en la celda inicial $(49,75)$
-del mapa. Los índices comienzan en cero. La celda angular agrega 105 puntos y tiene mínimo
-\SI{2.401}{\metre}: el punto señalado contribuye, pero no determina por sí solo ese mínimo.
-En el segundo instante, la misma ubicación del mapa participa en el riesgo posterior y aumenta
-las columnas centrales de \texttt{HapticGrid}. El contorno magenta vincula las representaciones.
-Los bordes naranjas indican el aporte contextual.}
+\caption[Trazabilidad hasta memoria y salida]{Correspondencia entre píxel, nube, grilla, memoria y salida lógica. El contorno magenta vincula las representaciones y los bordes naranjas señalan el aporte contextual.}
 \label{fig:metodo-trazabilidad-observacion}
 \end{figure}
 

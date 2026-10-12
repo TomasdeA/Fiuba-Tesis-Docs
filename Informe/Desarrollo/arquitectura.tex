@@ -39,7 +39,7 @@ muestra en la Figura~\ref{fig:arquitectura-v0}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{arquitectura/Arquitectura-v0}
-  \caption{Arquitectura v0.}
+  \caption[Arquitectura v0]{Arquitectura v0.}
   \label{fig:arquitectura-v0}
 \end{figure}
 
@@ -53,7 +53,7 @@ Figura~\ref{fig:arquitectura-v1}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{arquitectura/Arquitectura-v1}
-  \caption{Arquitectura v1.}
+  \caption[Arquitectura v1]{Arquitectura v1.}
   \label{fig:arquitectura-v1}
 \end{figure}
 
@@ -67,7 +67,7 @@ Figura~\ref{fig:arquitectura-v2}.
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{arquitectura/Arquitectura-v2}
-  \caption{Arquitectura v2.}
+  \caption[Arquitectura v2]{Arquitectura v2.}
   \label{fig:arquitectura-v2}
 \end{figure}
 
@@ -163,7 +163,7 @@ Tabla~\ref{tab:remapper} documenta los remapeos que componen las configuraciones
  & \texttt{imu} & \texttt{/imu/data\_filtered} \\
 \hline
 \end{tabular}
-\caption[Entradas locales y tópicos efectivos de los consumidores]{Entradas locales de cada nodo
+\caption[Entradas locales y tópicos efectivos de los nodos]{Entradas locales de cada nodo
 y tópicos efectivos seleccionados por los archivos de lanzamiento. \code{RS/} abrevia el prefijo
 \code{/camera/camera/}. El tópico \code{/imu/data\_filtered} es la salida de
 \texttt{imu\_filter\_madgwick}, no un tópico del controlador. El tópico \code{RS/imu} es la salida
@@ -213,7 +213,7 @@ Secciones~\ref{sec:metodo-v0-depthgrid} y~\ref{sec:metodo-v0-intensidad}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{arquitectura/mensajes/mensajes-v0}
-  \caption{Mensajes funcionales de v0. La imagen de profundidad se reduce a
+  \caption[Mensajes funcionales de v0]{Mensajes funcionales de v0. La imagen de profundidad se reduce a
   \texttt{DepthGrid}, se transforma en una matriz lógica \texttt{HapticGrid} y se entrega a la
   interfaz de transmisión.}
   \label{fig:mensajes-v0}
@@ -241,7 +241,7 @@ en el marco alineado con gravedad y la altura de cámara.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth,trim=0 125 0 0,clip]{arquitectura/mensajes/mensajes-v1}
-  \caption{Mensajes funcionales de v1. La imagen, los intrínsecos y el acelerómetro permiten
+  \caption[Mensajes funcionales de v1]{Mensajes funcionales de v1. La imagen, los intrínsecos y el acelerómetro permiten
   obtener una nube de obstáculos alineada y codificarla conservando el contrato
   \texttt{DepthGrid}--\texttt{HapticGrid} de v0.}
   \label{fig:mensajes-v1}
@@ -266,7 +266,7 @@ producir la única \texttt{HapticGrid} de salida.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{arquitectura/mensajes/mensajes-v2}
-  \caption{Mensajes funcionales de v2. La ruta frontal se complementa con odometría, memoria
+  \caption[Mensajes funcionales de v2]{Mensajes funcionales de v2. La ruta frontal se complementa con odometría, memoria
   local y riesgo contextual, que se fusiona antes de publicar la matriz háptica final. Se
   muestran únicamente los mensajes que intervienen en el procesamiento funcional principal.}
   \label{fig:mensajes-v2}

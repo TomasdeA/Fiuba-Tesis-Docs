@@ -15,7 +15,7 @@ información que se conserva o se descarta en cada transformación.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{__Imagenes/marco_teorico/flujo_representaciones/flujo_representaciones.png}
-  \caption{Transformaciones y reducciones de información desde la escena física hasta la
+  \caption[Transformaciones desde la escena hasta la intensidad háptica]{Transformaciones y reducciones de información desde la escena física hasta la
   intensidad háptica. Las anotaciones naranjas indican la información descartada o resumida en
   cada etapa.}
   \label{fig:mt-flujo-representaciones}
@@ -90,7 +90,7 @@ píxeles en la Ecuación~\ref{eq:stereo-depth}, se utiliza su valor calibrado ta
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.72\textwidth]{__Graficos/marco_teorico/estereo_disparidad/salida/estereo_disparidad.png}
-  \caption{Geometría estéreo rectificada. Un mismo punto se proyecta en las coordenadas
+  \caption[Geometría estéreo rectificada y disparidad]{Geometría estéreo rectificada. Un mismo punto se proyecta en las coordenadas
   horizontales $u_L$ y $u_R$ de los planos virtuales de imagen. Su diferencia define la
   disparidad $d$.}
   \label{fig:mt-estereo-disparidad}
@@ -235,10 +235,7 @@ aplicación hasta el sistema operativo.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.7\textwidth]{marco_teorico/ROS2/capas-ros2.png}
-  \caption{Capas de comunicación de ROS~2 empleadas en el sistema. Los nodos acceden a las
-  funciones de ROS~2 mediante \texttt{rclcpp} o \texttt{rclpy}, construidas sobre la biblioteca
-  común \texttt{rcl}. La interfaz \texttt{RMW} desacopla estas bibliotecas del middleware DDS.
-  En este trabajo se utiliza Cyclone DDS sobre Linux.}
+  \caption[Capas de comunicación ROS 2]{Capas de comunicación ROS~2: bibliotecas cliente, RCL, RMW y DDS. La implementación utiliza Cyclone DDS sobre Linux.}
   \label{fig:mt-capas-ros2}
 \end{figure}
 
@@ -351,7 +348,7 @@ el mensaje \texttt{DepthGrid} publicado.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/marco_teorico/reduccion_depth_grid/salida/reduccion_depth_grid.png}
-  \caption{Reducción espacial de una imagen de profundidad de $1280\times720$ píxeles a una
+  \caption[Reducción espacial de profundidad a grilla en v0]{Reducción espacial de una imagen de profundidad de $1280\times720$ píxeles a una
   \texttt{DepthGrid} de 5 filas por 10 columnas. La captura proviene de la ejecución de v0.}
   \label{fig:mt-reduccion-depth-grid}
 \end{figure}
@@ -390,9 +387,7 @@ en la Figura~\ref{fig:metodo-codificacion-angular} del Capítulo~\ref{chap:metod
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/marco_teorico/codificacion_angular_geometrica/salida/codificacion_angular_geometrica.png}
-  \caption{Codificación geométrica de una nube de obstáculos. El ángulo lateral determina la
-  columna, la coordenada vertical determina la fila y cada celda conserva la distancia radial
-  mínima de los puntos asignados.}
+  \caption[Codificación angular y vertical]{Asignación de un punto por ángulo lateral y altura, con distancia radial mínima por celda.}
   \label{fig:mt-codificacion-angular-geometrica}
 \end{figure}
 
@@ -444,7 +439,7 @@ matemáticas de la función.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\textwidth]{__Graficos/marco_teorico/distancia_intensidad/salida/distancia_intensidad.png}
-  \caption{Conversión lineal, invertida y saturada de distancia mínima válida a intensidad
+  \caption[Conversión de distancia a intensidad lógica]{Conversión lineal, invertida y saturada de distancia mínima válida a intensidad
   lógica, distinguiendo el rango de percepción del rango que produce estimulación.}
   \label{fig:mt-distancia-intensidad}
 \end{figure}
@@ -518,7 +513,7 @@ como se muestra en la Figura~\ref{fig:euler-angles}.
     \subcaption{Yaw $=30^\circ$: rotación alrededor de $y$.}
     \label{fig:cam-yaw-30}
   \end{minipage}
-  \caption{Ángulos de Euler en la convención óptica de la cámara. Cada rotación se
+  \caption[Ángulos de Euler en la convención óptica de la cámara]{Ángulos de Euler en la convención óptica de la cámara. Cada rotación se
     representa alrededor de un eje fijo del sensor.}
   \label{fig:euler-angles}
 \end{figure}
@@ -539,7 +534,7 @@ casi verticalmente hacia abajo.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/pitch_n90.png}
-  \caption{Singularidad \emph{gimbal lock}: con pitch $=-90^\circ$ la cámara apunta
+  \caption[Singularidad \emph{gimbal lock} de los ángulos de Euler]{Singularidad \emph{gimbal lock}: con pitch $=-90^\circ$ la cámara apunta
     verticalmente hacia abajo y los ejes de roll y yaw quedan alineados.}
   \label{fig:cam-gimbal}
 \end{figure}
@@ -578,7 +573,7 @@ misma orientación física.
     \subcaption{Orientación en la singularidad de Euler.}
     \label{fig:cam-quat-gimbal-ambiguous}
   \end{minipage}
-  \caption{Ventajas de la representación mediante cuaterniones para orientaciones compuestas
+  \caption[Cuaterniones para orientaciones compuestas y singulares]{Ventajas de la representación mediante cuaterniones para orientaciones compuestas
     y configuraciones singulares.}
   \label{fig:quat-orientations}
 \end{figure}
@@ -603,7 +598,7 @@ ambas contribuciones a partir de una única muestra no es posible.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/horizontal.png}
-  \caption{Cámara D435i en posición horizontal. El acelerómetro mide $(0,-g,0)$ en la
+  \caption[Cámara D435i en posición horizontal]{Cámara D435i en posición horizontal. El acelerómetro mide $(0,-g,0)$ en la
     convención óptica usada por la cadena de procesamiento.}
   \label{fig:cam-horizontal}
 \end{figure}
@@ -646,7 +641,7 @@ forma explícita.
     \subcaption{Caso antiparalelo: $\hat{\mathbf{a}}=-\hat{\mathbf{b}}$.}
     \label{fig:rot-min-antiparallel}
   \end{minipage}
-  \caption{Casos límite en el cálculo de la rotación mínima entre el vector de
+  \caption[Casos límite de la rotación mínima hacia la vertical]{Casos límite en el cálculo de la rotación mínima entre el vector de
     aceleración y la vertical canónica.}
   \label{fig:rot-min-cases}
 \end{figure}
@@ -780,6 +775,7 @@ idea sobre un corte bidimensional, usando la convención geométrica adoptada en
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.88\textwidth]{__Imagenes/mapeo/ransac/ransac_plano_inliers_2d.png}
+  \caption[Ajuste de plano mediante RANSAC]{Hipótesis de plano e \emph{inliers} dentro de la tolerancia $\varepsilon$, en un corte bidimensional. Elaboración propia.}
   \label{fig:mt-ransac-plano-inliers}
 \end{figure}
 
@@ -1004,6 +1000,7 @@ Madgwick~\cite{MadgwickInternalReport2010}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.94\textwidth]{__Imagenes/madgwick/diagrama_control.png}
+  \caption[Filtro de Madgwick]{Filtro Madgwick sin magnetómetro: propagación inercial, corrección gravitacional, integración y normalización. Fuente: Madgwick~\cite[Fig.~2]{MadgwickInternalReport2010}.}
   \label{fig:mt-madgwick-bloques}
 \end{figure}
 
@@ -1174,7 +1171,7 @@ espacio libre.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{__Graficos/marco_teorico/ejemplo_log_odds/salida/ejemplo_log_odds.png}
-  \caption{Evolución del log-odds de una celda inicialmente desconocida y conversión de cada
+  \caption[Evolución del log-odds y valor de ocupación publicado]{Evolución del log-odds de una celda inicialmente desconocida y conversión de cada
   estado al valor publicado en \texttt{OccupancyGrid.data[i]}, utilizando la configuración
   inicial previa a la calibración.}
   \label{fig:mt-ejemplo-log-odds}
@@ -1212,9 +1209,7 @@ real, no en un punto artificial ubicado en el límite del rango.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.95\textwidth]{__Graficos/marco_teorico/bresenham_rayos/salida/bresenham_rayos.png}
-  \caption{Recorrido discreto de Bresenham hasta el primer retorno observado: las celdas
-  intermedias reciben evidencia libre. La celda final se marca ocupada si contiene un obstáculo y
-  libre si corresponde al suelo. Los sectores sin retorno no generan un rayo.}
+  \caption[Trazado de rayos con Bresenham]{Rayos de Bresenham hasta un retorno ocupado o libre. Las celdas verdes reciben evidencia libre y la roja, ocupada.}
   \label{fig:mt-bresenham-rayos}
 \end{figure}
 
@@ -1319,9 +1314,7 @@ resultado experimental.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.96\textwidth]{__Graficos/marco_teorico/riesgo_ttc/salida/riesgo_ttc.png}
-  \caption{Geometría empleada para seleccionar un riesgo contextual y calcular el tiempo hasta
-  colisión. La zona frontal observable queda a cargo de la percepción frontal. La evaluación
-  contextual considera las regiones laterales y posterior.}
+  \caption[Geometría del riesgo contextual]{Corredor corporal, velocidad de cierre y tiempo hasta colisión para un obstáculo fuera del campo frontal.}
   \label{fig:mt-riesgo-ttc}
 \end{figure}
 

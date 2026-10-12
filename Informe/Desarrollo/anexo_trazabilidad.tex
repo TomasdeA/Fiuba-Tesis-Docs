@@ -30,7 +30,7 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{depth\_obstacle\_filter} & \texttt{depth\_obstacle\_filter} & /camera/camera/depth/image\_rect\_raw, /camera/camera/depth/camera\_info, /camera/camera/accel/sample & /depth\_obstacle\_filter/obstacle\_cloud, /depth\_obstacle\_filter/ground\_evidence, /depth\_obstacle\_filter/camera\_height, TF gravity\_aligned\_frame $\to$ camera\_depth\_optical\_frame, /depth\_obstacle\_filter/debug/* (opcional) \\
         \hline
     \end{tabularx}
-    \caption{Trazabilidad de adquisición, prefiltrado IMU y percepción geométrica.}
+    \caption[Trazabilidad de adquisición, prefiltrado IMU y percepción]{Trazabilidad de adquisición, prefiltrado IMU y percepción geométrica.}
     \label{tab:anexo-trazabilidad-adquisicion}
 \end{table}
 
@@ -49,7 +49,7 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{spatial\_awareness} & \texttt{spatial\_awareness} & /local\_mapper/occupancy\_grid, nav\_odom, /perception/depth\_grid/aperture\_state\_deg & /spatial\_awareness/collision\_risk, /spatial\_awareness/debug/markers (opcional) \\
         \hline
     \end{tabularx}
-    \caption{Trazabilidad de mapeo local, codificación de grilla y conciencia espacial.}
+    \caption[Trazabilidad de mapeo, codificación y conciencia espacial]{Trazabilidad de mapeo local, codificación de grilla y conciencia espacial.}
     \label{tab:anexo-trazabilidad-mapeo}
 \end{table}
 
@@ -70,7 +70,7 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{nav\_bringup} (\emph{launch}) & \texttt{nav\_bringup} & argumentos de ejecución y configuración general & orquestación del sistema completo \\
         \hline
     \end{tabularx}
-    \caption{Trazabilidad de fusión háptica, salida, visualización y orquestación.}
+    \caption[Trazabilidad de fusión, salida, visualización y orquestación]{Trazabilidad de fusión háptica, salida, visualización y orquestación.}
     \label{tab:anexo-trazabilidad-salida}
 \end{table}
 
@@ -107,7 +107,7 @@ La Tabla~\ref{tab:anexo-trazabilidad-fuentes} vincula cada nodo con su archivo f
         \texttt{nav\_bringup} (\emph{launch}) & \path{nav_bringup/launch/nav.launch.py} \\
         \hline
     \end{tabularx}
-    \caption{Trazabilidad de nodos y archivos fuente o de integración.}
+    \caption[Trazabilidad de nodos y archivos fuente o de integración]{Trazabilidad de nodos y archivos fuente o de integración.}
     \label{tab:anexo-trazabilidad-fuentes}
 \end{table}
 
