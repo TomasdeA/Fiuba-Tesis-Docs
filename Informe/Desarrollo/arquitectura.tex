@@ -5,7 +5,7 @@
 El sistema se organiza en nodos ROS~2 orquestados por \code{nav.launch.py}, del paquete
 \texttt{nav\_bringup}. La configuración de despliegue para Raspberry Pi~5 concentra los nodos de
 procesamiento en una unidad de cómputo y utiliza DDS (\code{rmw\_cyclonedds\_cpp}) para
-comunicarlos. La misma arquitectura se emplea en la PC de desarrollo; la
+comunicarlos. La misma arquitectura se emplea en la PC de desarrollo. La
 Tabla~\ref{tab:plataformas-computo} identifica ambos equipos. Los perfiles de ejecución y las
 restricciones de la plataforma embebida se analizan en el Capítulo~\ref{chap:resultados}.
 
@@ -24,7 +24,7 @@ El Anexo~\ref{anexo:trazabilidad} reúne los nodos, sus paquetes y los tópicos 
 \section{Comparación de la topología entre versiones}
 \label{sec:arq-versiones}
 
-Los diagramas muestran los bloques que se mantienen, reemplazan o agregan en cada versión; sus
+Los diagramas muestran los bloques que se mantienen, reemplazan o agregan en cada versión. Sus
 interfaces se detallan en la Sección~\ref{sec:arq-flujos-versiones}. La implementación conserva los
 modos \code{raw} y \code{filtered}, seleccionados mediante \code{pipeline\_mode}, para ejecutar y
 comparar las configuraciones alcanzadas en v0 y v1.
@@ -111,7 +111,7 @@ cómputo principal o en una computadora conectada a la misma red DDS. El nodo
 celdas de \code{/perception/haptic\_grid}, como matriz o como proyección del campo frontal, y puede
 incorporar los indicadores de riesgo lateral y posterior de
 \code{/spatial\_awareness/collision\_risk}. El ángulo de apertura del codificador se ajusta
-desde su control interactivo, también en el montaje con Raspberry Pi; esta es la única
+desde su control interactivo, también en el montaje con Raspberry Pi. Esta es la única
 interacción del paquete que puede modificar la configuración del flujo de percepción.
 
 Las restantes capacidades cubren distintos niveles del diagnóstico. El nodo
@@ -165,7 +165,7 @@ Tabla~\ref{tab:remapper} documenta los remapeos que componen las configuraciones
 \end{tabular}
 \caption[Entradas locales y tópicos efectivos de los consumidores]{Entradas locales de cada nodo
 y tópicos efectivos seleccionados por los archivos de lanzamiento. \code{RS/} abrevia el prefijo
-\code{/camera/camera/}; \code{/imu/data\_filtered} es la salida de
+\code{/camera/camera/}. El tópico \code{/imu/data\_filtered} es la salida de
 \texttt{imu\_filter\_madgwick}, no un tópico del driver. El tópico \code{RS/imu} es la salida
 unificada que el controlador RealSense habilita para v2 mediante
 \code{unite\_imu\_method=1}.}
@@ -179,7 +179,7 @@ parámetros los nombres RealSense usados como destino. Por tanto, el contrato de
 entrada local de cada nodo. Las herramientas de diagnóstico y grabación que necesitan observar el
 flujo global emplean los nombres del driver.
 
-En v1 se utiliza \code{RS/accel/sample}; v2 habilita además \code{RS/imu} para alimentar la rama
+En v1 se utiliza \code{RS/accel/sample}, y v2 habilita además \code{RS/imu} para alimentar la rama
 Madgwick--RTAB-Map. El papel de ambas entradas se explica en la
 Sección~\ref{sec:mt-pose-coherencia-temporal}.
 
@@ -197,7 +197,7 @@ El nodo \code{depth\_to\_matrix} (paquete \texttt{depth\_grid\_encoder}) suscrib
 \code{nav.launch.py}, y publica una representación compacta en
 \code{/perception/depth\_grid} con tipo \code{custom\_interfaces/msg/DepthGrid}. El nodo
 \code{haptic\_grid\_generator} consume esa interfaz y publica
-\code{/perception/haptic\_grid} como \code{custom\_interfaces/msg/HapticGrid}; finalmente,
+\code{/perception/haptic\_grid} como \code{custom\_interfaces/msg/HapticGrid}. Finalmente,
 \code{hardware\_manager} recibe la matriz de intensidades para transmitirla por UART.
 \label{sec:arq-hardware}
 Este nodo no procesa distancias: adapta la salida lógica al rango configurado y la serializa para

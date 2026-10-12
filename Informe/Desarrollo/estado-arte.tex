@@ -5,7 +5,7 @@
 Este capítulo presenta una revisión narrativa de antecedentes seleccionados por su relación con
 las decisiones centrales de la tesis: modalidad de sensado, forma de realimentación, resolución
 espacial, memoria temporal y plataforma de cómputo. La selección no pretende ser exhaustiva ni
-sostener afirmaciones sobre toda la bibliografía disponible; las conclusiones se limitan a los
+sostener afirmaciones sobre toda la bibliografía disponible. Las conclusiones se limitan a los
 trabajos incluidos y citados en las secciones siguientes.
 
 El trabajo pionero de Bach-y-Rita et al.\ \cite{BachyRita1969}, publicado en 1969, mostró la
@@ -29,12 +29,15 @@ incorporan percepción densa y, en algunos casos, mapeo local.
 
 Para encuadrar la evaluación comparativa, Dakopoulos y Bourbakis enumeran cuatro criterios que un
 dispositivo portátil de asistencia debe cumplir para resultar adoptable en la práctica:
-(1)~\emph{manos libres}, sin requerir el uso de las manos para un dispositivo \emph{adicional} al
-bastón blanco, que se asume como herramienta base y cuyo uso no viola este criterio;
-(2)~\emph{oídos libres}, sin interferir con la capacidad de escucha del entorno, que es una fuente
-de información crítica; (3)~\emph{vestible}, para ofrecer flexibilidad y aprovechar las ventajas de
-las tecnologías portátiles; y (4)~\emph{simple}, de operación intuitiva y sin necesidad de
-entrenamiento extenso. A estos criterios se agregan dos dimensiones técnicas adicionales relevantes
+\begin{enumerate}
+    \item \emph{Manos libres}, sin requerir el uso de las manos para un dispositivo \emph{adicional} al
+    bastón blanco, que se asume como herramienta base y cuyo uso no viola este criterio.
+    \item \emph{Oídos libres}, sin interferir con la capacidad de escucha del entorno, que es una fuente
+    de información crítica.
+    \item \emph{Vestible}, para ofrecer flexibilidad y aprovechar las ventajas de las tecnologías portátiles.
+    \item \emph{Simple}, de operación intuitiva y sin necesidad de entrenamiento extenso.
+\end{enumerate}
+A estos criterios se agregan dos dimensiones técnicas adicionales relevantes
 para el presente trabajo: \emph{resolución espacial} del sensor y \emph{memoria temporal} en la
 representación del entorno.
 
@@ -88,7 +91,7 @@ como entrada de una representación persistente del entorno.
 Yang et al.\ \cite{Yang2016} proponen un sistema portátil basado en el sensor Intel RealSense R200
 que detecta el área transitable y comunica la información al usuario mediante retroalimentación
 sonora estereofónica por conducción ósea. El prototipo integra la cámara y una IMU en un armazón
-corporal, pero ejecuta el procesamiento en una Microsoft Surface Pro~3 conectada por USB; por lo
+corporal, pero ejecuta el procesamiento en una Microsoft Surface Pro~3 conectada por USB, por lo
 que no constituye una solución de cómputo embebido autocontenida. No obstante, los autores presentan
 la implementación como un prototipo vestible y su operación no requiere ocupar las manos. El
 criterio de oídos libres no se considera satisfecho porque la realimentación utiliza el canal
@@ -116,8 +119,8 @@ esa estimación de pose construye un mapa incremental del entorno y planifica tr
 hacia un destino, transmitiendo la dirección al usuario a través del chaleco. El sistema fue
 validado con sujetos ciegos reales en entornos interiores no conocidos previamente y corre a
 aproximadamente 30\,Hz sobre una laptop. La contribución central es demostrar que la combinación de
-RGB-D, IMU y grilla de ocupación resulta viable para asistencia portátil a ciegos en tiempo real;
-su limitación más evidente es la dependencia de hardware de cómputo no embebido (una laptop
+RGB-D, IMU y grilla de ocupación resulta viable para asistencia portátil a ciegos en tiempo real.
+Su limitación más evidente es la dependencia de hardware de cómputo no embebido (una laptop
 estándar). El sistema no requiere manipulación manual durante la operación, pero el carácter
 vestible se considera parcialmente satisfecho porque el conjunto depende de esa computadora
 convencional.
@@ -158,8 +161,8 @@ Según la información pública del fabricante, el dispositivo no requiere el us
 interfiere con la audición y se porta sobre el cuerpo. Estos atributos permiten analizarlo respecto
 de los criterios de adopción, aunque la simplicidad de uso requiere evidencia con usuarios y no se
 infiere únicamente de su descripción comercial. Su costo se encuentra en el orden de miles de
-euros y su desarrollo demandó más de diez años. Se utiliza como referencia de una solución madura;
-el prototipo de esta tesis se concentra en percepción local y salida lógica compacta, con el
+euros y su desarrollo demandó más de diez años. Se utiliza como referencia de una solución madura.
+El prototipo de esta tesis se concentra en percepción local y salida lógica compacta, con el
 alcance definido en la Sección~\ref{sec:intro-alcance}.
 
 \subsection{Síntesis comparativa de los sistemas revisados}
@@ -175,17 +178,17 @@ comprensible para el usuario.
 La clasificación es cualitativa y se limita a las capacidades descritas por cada fuente. Se
 considera resolución muy baja cuando el sistema entrega una única distancia o dirección, y alta
 cuando conserva una medición densa del campo observado. La memoria temporal se marca únicamente
-cuando el trabajo describe una representación persistente del entorno; si la fuente no documenta
+cuando el trabajo describe una representación persistente del entorno. Si la fuente no documenta
 esa capacidad, se marca como no satisfecha. La última fila reúne las características previstas
 del proyecto global al integrar percepción e interfaz física. Sus criterios de adopción son
-objetivos de diseño sujetos a la validación del dispositivo completo; la resolución espacial y
+objetivos de diseño sujetos a la validación del dispositivo completo. La resolución espacial y
 la memoria temporal corresponden al módulo desarrollado en esta tesis.
 
 \begin{table}[htbp]
 \centering
 \caption{Comparación de sistemas de asistencia sensorial para personas ciegas según los criterios
 de Dakopoulos y Bourbakis~\cite{Dakopoulos2010} y dos criterios técnicos adicionales.
-\checkmark: satisfecho; $\sim$: parcialmente satisfecho; \texttimes: no satisfecho. La fila
+\checkmark: satisfecho, $\sim$: parcialmente satisfecho y \texttimes: no satisfecho. La fila
 «Proyecto global» describe los objetivos de diseño para la integración de las dos etapas.}
 \label{tab:comparacion-eta}
 \begin{tabularx}{\linewidth}{Xcccccc}
@@ -272,7 +275,7 @@ emplean una estimación visual-inercial sobre una computadora portátil, mientra
 al.~\cite{Zhang2021DVIO} usan DVIO con optimización de grafos sobre una plataforma robótica. En esta
 tesis se evaluó inicialmente el registro ICP de nubes y se adoptó finalmente
 \texttt{rgbd\_odometry}, del paquete \texttt{rtabmap\_odom} de RTAB-Map. El filtro Madgwick entrega
-una orientación obtenida de acelerómetro y giróscopo como entrada auxiliar; no se presenta esta
+una orientación obtenida de acelerómetro y giróscopo como entrada auxiliar. No se presenta esta
 configuración como una VIO estrechamente acoplada, porque RTAB-Map no optimiza conjuntamente los
 estados visuales e inerciales en el esquema utilizado. La Tabla~\ref{tab:comparacion-odom} resume
 las alternativas relevantes y el papel de cada fuente.
@@ -285,9 +288,9 @@ las alternativas relevantes y el papel de cada fuente.
 \toprule
 \textbf{Modo} & \textbf{Fuente} & \textbf{Implementación} & \textbf{Compromisos} \\
 \midrule
-Orientación inercial  & Acelerómetro y giróscopo & Madgwick \cite{Madgwick2010} & Aporta orientación; no estima por sí sola la traslación \\[4pt]
-Registro geométrico   & Nube de profundidad      & \texttt{icp\_odometry} de RTAB-Map \cite{Labbe2019RTAB} & Depende de geometría suficiente y de una inicialización válida; alternativa descartada \\[4pt]
-Odometría RGB-D adoptada & Imagen RGB, profundidad y orientación IMU & \texttt{rgbd\_odometry} de \texttt{rtabmap\_odom} \cite{Labbe2019RTAB} & Usa características y profundidad métrica; puede degradarse ante texturas pobres o movimientos rápidos \\[4pt]
+Orientación inercial  & Acelerómetro y giróscopo & Madgwick \cite{Madgwick2010} & Aporta orientación, pero no estima por sí sola la traslación \\[4pt]
+Registro geométrico   & Nube de profundidad      & \texttt{icp\_odometry} de RTAB-Map \cite{Labbe2019RTAB} & Depende de geometría suficiente y de una inicialización válida. Esta alternativa fue descartada \\[4pt]
+Odometría RGB-D adoptada & Imagen RGB, profundidad y orientación IMU & \texttt{rgbd\_odometry} de \texttt{rtabmap\_odom} \cite{Labbe2019RTAB} & Usa características y profundidad métrica y puede degradarse ante texturas pobres o movimientos rápidos \\[4pt]
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -325,7 +328,7 @@ A partir de los trabajos revisados se identifican cuatro limitaciones relevantes
     antes de que el usuario alcance su posición. Por ello, el retardo debe analizarse en relación
     con la velocidad de desplazamiento, la distancia de detección y el tiempo disponible para
     reaccionar, no solo con la frecuencia nominal de un nodo. Esta tesis incluye la latencia extremo
-    a extremo entre las métricas del Capítulo~\ref{chap:experimentos}; el umbral de aceptación
+    a extremo entre las métricas del Capítulo~\ref{chap:experimentos}. El umbral de aceptación
     se fija antes de interpretar los resultados.
 \end{enumerate}
 

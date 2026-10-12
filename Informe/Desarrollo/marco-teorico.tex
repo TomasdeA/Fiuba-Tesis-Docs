@@ -4,7 +4,7 @@ geométrica de la escena y acumulación de observaciones.
 El procesamiento realizado por el sistema consiste en una secuencia de transformaciones y
 reducciones de información. Una imagen de profundidad asigna una distancia a cada píxel. Al
 combinar esa distancia con la calibración de la cámara, cada medición puede convertirse en un
-punto tridimensional. Un conjunto de esos puntos forma una \emph{nube de puntos}; esta
+punto tridimensional. Un conjunto de esos puntos forma una \emph{nube de puntos}. Esta
 representación no implica continuidad ni una superficie reconstruida, sino una colección de
 posiciones 3D expresadas respecto de un sistema de coordenadas. Después de descartar las
 mediciones que no representan obstáculos, los puntos se reducen a una grilla frontal o se
@@ -60,7 +60,7 @@ En la familia Intel RealSense D400, y en particular en la D435i, la profundidad 
 mediante estereoscopía infrarroja activa: dos cámaras IR observan la escena y un proyector de
 textura facilita la correspondencia entre vistas en regiones con bajo contraste
 \cite{RS-D400,IntelRealSenseDepthTuning}. El resultado es una imagen de profundidad $D(u,v)$ donde
-cada píxel codifica la distancia al plano de la cámara; los valores centinela $D=0$ y
+cada píxel codifica la distancia al plano de la cámara. Los valores centinela $D=0$ y
 $D=65535$ indican ausencia de medición válida.
 
 Bajo imágenes rectificadas, la correspondencia entre un píxel de la vista izquierda $u_L$ y
@@ -78,10 +78,10 @@ sensibles al ruido y a errores de correspondencia.
 
 La Figura~\ref{fig:mt-estereo-disparidad} representa cada imagen rectificada únicamente sobre
 su eje horizontal. Las variables $u_L$ y $u_R$ son las coordenadas, en píxeles, donde se
-observa el mismo punto en las imágenes izquierda y derecha; su diferencia es la disparidad
+observa el mismo punto en las imágenes izquierda y derecha. Su diferencia es la disparidad
 $d$. Los planos de imagen se dibujan delante de las cámaras porque se utiliza el modelo
 \emph{pinhole} con un plano virtual. En la cámara física, el sensor se encuentra detrás del
-centro óptico y forma una imagen invertida; trasladar conceptualmente ese plano hacia delante
+centro óptico y forma una imagen invertida. Trasladar conceptualmente ese plano hacia delante
 permite representar una imagen derecha sin modificar la geometría de proyección. Por ello, el
 plano mostrado no representa un segundo sensor ni su posición física. La longitud rotulada
 $f$ representa la distancia focal del modelo y, para combinarla con una disparidad medida en
@@ -91,7 +91,7 @@ píxeles en la Ecuación~\ref{eq:stereo-depth}, se utiliza su valor calibrado ta
   \centering
   \includegraphics[width=0.72\textwidth]{__Graficos/marco_teorico/estereo_disparidad/salida/estereo_disparidad.png}
   \caption{Geometría estéreo rectificada. Un mismo punto se proyecta en las coordenadas
-  horizontales $u_L$ y $u_R$ de los planos virtuales de imagen; su diferencia define la
+  horizontales $u_L$ y $u_R$ de los planos virtuales de imagen. Su diferencia define la
   disparidad $d$.}
   \label{fig:mt-estereo-disparidad}
 \end{figure}
@@ -122,7 +122,7 @@ La rotación cambia la orientación de los ejes y la traslación cambia su orige
 mediciones permanecen en el marco óptico de la cámara. Las versiones posteriores encadenan
 transformaciones para pasar primero a un marco alineado con la gravedad y luego a un marco común
 en el que se acumulan observaciones tomadas en instantes distintos. ROS~2 representa estas
-relaciones mediante el árbol TF; las convenciones concretas empleadas por v2 se presentan en la
+relaciones mediante el árbol TF. Las convenciones concretas empleadas por v2 se presentan en la
 Sección~\ref{sec:mt-pose-coherencia-temporal}.
 
 \subsubsection{Modelo de cámara \emph{pinhole} y proyección inversa}
@@ -158,11 +158,11 @@ calibración
 
 La diferencia entre ambas versiones no consiste, entonces, en que v0 prescinda de la
 calibración de la cámara, sino en dónde se utiliza. La RealSense la aplica internamente para
-entregar $D(u,v)$ a ambas versiones; solo v1 vuelve a consultar los intrínsecos porque necesita
+entregar $D(u,v)$ a ambas versiones. Solo v1 vuelve a consultar los intrínsecos porque necesita
 obtener $X$ e $Y$. En v0, cada píxel permanece en coordenadas de imagen y se agrega
 directamente dentro de su ROI. En v1 puede procesarse un píxel cada $s$ posiciones en ambas
 direcciones. Este \emph{pixel stride} reduce
-aproximadamente la cantidad de proyecciones por un factor $s^2$; no debe confundirse con el
+aproximadamente la cantidad de proyecciones por un factor $s^2$. No debe confundirse con el
 \emph{voxel grid}, que agrupa puntos después de proyectarlos al espacio tridimensional.
 
 \subsubsection{Limitaciones por superficies especulares e iluminación intensa}
@@ -179,7 +179,7 @@ El problema no es solamente la ausencia de datos. Si el algoritmo de corresponde
 encuentra textura confiable o detecta saturación, el resultado esperable es una medición
 inválida. Sin embargo, también puede ocurrir una correspondencia falsa pero internamente
 consistente. Un reflejo sobre el piso puede aparecer en ambas cámaras IR con posiciones
-compatibles con cierta disparidad $d$; al aplicar la ecuación~\ref{eq:stereo-depth}, el
+compatibles con cierta disparidad $d$. Al aplicar la ecuación~\ref{eq:stereo-depth}, el
 sistema interpreta esa disparidad como una profundidad real, aunque el patrón observado
 corresponda a una reflexión, a una imagen virtual o a luz parásita.
 
@@ -208,7 +208,7 @@ asíncrona de tipo publicador--suscriptor: uno o más nodos publican mensajes y 
 reciben sin que ambas partes deban conocerse entre sí. Los \emph{servicios} se usan para una
 solicitud con respuesta breve, mientras que las \emph{acciones} representan tareas prolongadas
 que pueden informar avance o cancelarse \cite{ROS2Interfaces}. El pipeline emplea principalmente
-tópicos porque imágenes, mediciones inerciales, nubes, odometría y mapas son flujos continuos; las
+tópicos porque imágenes, mediciones inerciales, nubes, odometría y mapas son flujos continuos. Las
 órdenes puntuales, como iniciar o detener una grabación, se ajustan mejor a un servicio.
 
 El tipo del mensaje define la estructura y las unidades de la información intercambiada. Los tipos
@@ -219,7 +219,7 @@ significado de cada campo dependa de acuerdos implícitos entre productor y cons
 \subsubsection{Capas RCL, RMW y DDS}
 
 El código de un nodo no accede directamente a DDS. Los nodos escritos en C++ o Python utilizan las
-bibliotecas cliente \texttt{rclcpp} o \texttt{rclpy}; estas se apoyan en la biblioteca común
+bibliotecas cliente \texttt{rclcpp} o \texttt{rclpy}. Estas se apoyan en la biblioteca común
 \texttt{rcl}, que delega la comunicación en la interfaz \texttt{RMW} (\emph{ROS Middleware}). Una
 implementación de RMW adapta esa interfaz al middleware elegido. En este sistema,
 \texttt{rmw\_cyclonedds\_cpp} realiza esa adaptación para Cyclone DDS \cite{ROS2RMW}.
@@ -237,8 +237,8 @@ aplicación hasta el sistema operativo.
   \includegraphics[width=0.7\textwidth]{marco_teorico/ROS2/capas-ros2.png}
   \caption{Capas de comunicación de ROS~2 empleadas en el sistema. Los nodos acceden a las
   funciones de ROS~2 mediante \texttt{rclcpp} o \texttt{rclpy}, construidas sobre la biblioteca
-  común \texttt{rcl}. La interfaz \texttt{RMW} desacopla estas bibliotecas del middleware DDS;
-  en este trabajo se utiliza Cyclone DDS sobre Linux.}
+  común \texttt{rcl}. La interfaz \texttt{RMW} desacopla estas bibliotecas del middleware DDS.
+  En este trabajo se utiliza Cyclone DDS sobre Linux.}
   \label{fig:mt-capas-ros2}
 \end{figure}
 
@@ -248,7 +248,7 @@ Cada publicador y suscriptor posee un perfil de calidad de servicio o QoS. Este 
 el contenido del mensaje: establece cómo debe entregarse. La política de confiabilidad puede ser
 \emph{best effort}, que admite pérdidas para evitar retransmisiones, o \emph{reliable}, que intenta
 garantizar la entrega. La política de historial y la profundidad determinan cuántas muestras se
-conservan. La durabilidad \emph{volatile} entrega solo publicaciones nuevas; con
+conservan. La durabilidad \emph{volatile} entrega solo publicaciones nuevas. Con
 \emph{transient local}, el publicador conserva muestras para suscriptores que se conectan después
 \cite{ROS2QoS}. Los perfiles ofrecido y solicitado deben ser compatibles para que se establezca la
 comunicación.
@@ -262,7 +262,7 @@ Por eso el sistema combina \texttt{SensorDataQoS}, perfiles confiables y durabil
 
 Cuando llega un mensaje, su callback queda disponible para ser ejecutado. Si el nodo todavía está
 procesando otra tarea, la muestra permanece en la cola hasta que el ejecutor pueda atenderla. Una
-cola corta puede descartar datos durante una sobrecarga; una cola larga reduce pérdidas, pero puede
+cola corta puede descartar datos durante una sobrecarga. Una cola larga reduce pérdidas, pero puede
 hacer que se procesen datos antiguos. Por lo tanto, la latencia extremo a extremo incluye no solo
 transporte y cálculo, sino también espera en colas. ROS~2 ofrece mecanismos para configurar este
 comportamiento, pero no garantiza por sí solo ejecución en tiempo real.
@@ -335,7 +335,7 @@ lecturas válidas y el máximo conserva la más lejana
 Por ejemplo, para las profundidades $[1{,}20;0;1{,}35;1{,}10]$ m de una celda, el cero se
 descarta como medición inválida y se obtiene $N=3$, $z^{\min}=1{,}10$ m,
 $z^{\max}=1{,}35$ m y $\bar z\simeq1{,}22$ m. Este ejemplo muestra cómo varios píxeles de la
-imagen quedan resumidos en las estadísticas de una única celda de \texttt{DepthGrid}; la
+imagen quedan resumidos en las estadísticas de una única celda de \texttt{DepthGrid}. La
 selección del estadístico empleado para generar la intensidad se presenta como decisión de
 diseño en la Sección~\ref{sec:metodo-v0-intensidad}.
 
@@ -411,7 +411,7 @@ saturación en los extremos del rango útil:
   \label{eq:intensity-mapping}
 \end{equation}
 En la ecuación~\ref{eq:intensity-mapping}, $z_{\min}$ y $z_{\max}$ delimitan exclusivamente
-el rango de conversión; $I_{\max}$ es la intensidad máxima e $I_i$ es la intensidad lógica
+el rango de conversión, mientras que $I_{\max}$ es la intensidad máxima e $I_i$ es la intensidad lógica
 asociada a la celda $i$. El rango aceptado por el sensor puede ser mayor que el rango que produce
 estimulación: una medición puede ser válida y, sin embargo, quedar suficientemente lejos para
 generar intensidad nula. Los límites y la representación de una celda sin evidencia son decisiones
@@ -465,12 +465,12 @@ La ecuación~\ref{eq:uart-time} permite verificar que la transmisión no comprom
 del lazo háptico.
 
 Existen dos enfoques de codificación. En ASCII, los valores se representan como caracteres
-decimales separados por espacios y terminados con \texttt{\textbackslash n}; es legible y
+decimales separados por espacios y terminados con \texttt{\textbackslash n}. Es legible y
 fácil de depurar, pero menos eficiente. En binario compacto, cada intensidad puede codificarse
-en un \texttt{uint8}; al agregar longitud y CRC-8 se obtiene una trama más robusta y eficiente
+en un \texttt{uint8}. Al agregar longitud y CRC-8 se obtiene una trama más robusta y eficiente
 \cite{smbus2000}. La elección depende del ancho de banda, la facilidad de inspección y la
-necesidad de detectar errores. El tiempo de transmisión forma parte del presupuesto de latencia;
-el formato y el baudrate adoptados se documentan en el Capítulo~\ref{chap:implementacion}.
+necesidad de detectar errores. El tiempo de transmisión forma parte del presupuesto de latencia.
+El formato y el baudrate adoptados se documentan en el Capítulo~\ref{chap:implementacion}.
 
 % ---------------------------------------------------------------
 \section{Fundamentos de la versión v1: orientación, gravedad y suelo}
@@ -478,13 +478,13 @@ el formato y el baudrate adoptados se documentan en el Capítulo~\ref{chap:imple
 
 Distinguir suelo y obstáculos requiere una referencia vertical estable pese a la inclinación de
 la cámara. Las representaciones de orientación y el filtrado inercial permiten establecer esa
-referencia; la estimación robusta de planos permite reconocer el suelo dentro de la nube 3D.
+referencia. La estimación robusta de planos permite reconocer el suelo dentro de la nube 3D.
 
 \subsection{Orientación y alineación gravitacional}
 \label{sec:mt-orientacion-gravitacional}
 
 La orientación relaciona los ejes de la cámara con la vertical. Para representarla se utilizan
-ángulos de Euler y cuaterniones; para estimar la vertical se aprovecha la componente gravitatoria
+ángulos de Euler y cuaterniones. Para estimar la vertical se aprovecha la componente gravitatoria
 de la señal del acelerómetro.
 
 \subsubsection{Ángulos de cámara y convención óptica}
@@ -525,7 +525,7 @@ como se muestra en la Figura~\ref{fig:euler-angles}.
 La Figura~\ref{fig:euler-angles} también permite distinguir dos funciones diferentes. Roll y
 pitch modifican la relación entre la nube y el plano de suelo, por lo que deben compensarse
 antes de segmentar. En cambio, yaw rota la cámara alrededor de la vertical y no cambia qué
-puntos pertenecen al suelo; su importancia aparece en v2, cuando se acumulan observaciones en
+puntos pertenecen al suelo. Su importancia aparece en v2, cuando se acumulan observaciones en
 un marco común.
 
 \subsubsection{Singularidad de Euler y cuaterniones}
@@ -558,7 +558,7 @@ representa una rotación de ángulo $\theta$ alrededor de un eje unitario $\hat{
 La rotación de un punto $\mathbf{p}$ se expresa como
 $\mathbf{p}'=q\otimes(0,\mathbf{p})\otimes q^*$, donde $q^*$ es el conjugado. La
 Figura~\ref{fig:quat-orientations} muestra las poses resultantes junto con el cuaternión
-unitario que las representa: a la izquierda, una composición de roll y pitch; a la derecha,
+unitario que las representa: a la izquierda, una composición de roll y pitch, y a la derecha,
 una configuración singular para Euler donde distintas ternas angulares pueden describir la
 misma orientación física.
 
@@ -596,7 +596,7 @@ Un acelerómetro no mide directamente la aceleración cinemática del sensor, si
 \emph{fuerza específica}: la diferencia entre esa aceleración y la gravedad, expresada en el
 marco del instrumento. Por eso, aun en reposo entrega una señal de módulo cercano a $g$ y su
 signo depende de la convención de ejes y del driver. Cuando el sensor además se traslada o vibra,
-la medición combina la referencia gravitatoria buscada con aceleraciones dinámicas; separar
+la medición combina la referencia gravitatoria buscada con aceleraciones dinámicas. Separar
 ambas contribuciones a partir de una única muestra no es posible.
 
 \begin{figure}[ht]
@@ -770,7 +770,7 @@ Esta relación permite controlar el compromiso entre robustez y tiempo de cómpu
 
 El modelo no requiere que el suelo coincida con un valor constante exacto de altura. Si el piso
 presenta una pendiente moderada, el conjunto de puntos puede seguir explicándose mediante un plano
-inclinado; la condición relevante para RANSAC es la distancia de cada muestra al plano candidato,
+inclinado. La condición relevante para RANSAC es la distancia de cada muestra al plano candidato,
 no la igualdad de una coordenada particular. La Figura~\ref{fig:mt-ransac-plano-inliers} ilustra esta
 idea sobre un corte bidimensional, usando la convención geométrica adoptada en el sistema.
 
@@ -861,7 +861,7 @@ Sección~\ref{sec:metodo-v1-suelo}.
 Una vez obtenido el plano, la distancia con signo permite separar los puntos compatibles con
 el suelo de los obstáculos. Se etiqueta como suelo un punto dentro de la tolerancia o situado
 por debajo del plano estimado. Entre los restantes, los puntos cuya coordenada satisface
-$Y<-\Delta_c$ se asignan a una región superior excluida; los demás se conservan como obstáculos.
+$Y<-\Delta_c$ se asignan a una región superior excluida. Los demás se conservan como obstáculos.
 
 Esta región no constituye una detección semántica de techos. Reúne cualquier medición situada
 más de $\Delta_c$ por encima de la cámara y puede contener ramas, carteles u otros elementos
@@ -884,8 +884,8 @@ del valor filtrado más que el umbral de salto permitido se rechazan y se conser
 anterior. Su repetición no habilita una transición más rápida.
 
 El valor resultante actualiza $Y_{\max}$, el límite inferior físico de la codificación espacial,
-sumando un margen a la altura estimada. El límite superior físico, $Y_{\min}$, permanece fijo;
-la distinción se debe a que el eje $Y$ crece hacia abajo desde la cámara. De este modo, las cinco
+sumando un margen a la altura estimada. El límite superior físico, $Y_{\min}$, permanece fijo.
+La distinción se debe a que el eje $Y$ crece hacia abajo desde la cámara. De este modo, las cinco
 filas se distribuyen entre la región superior protegida y el suelo observado. Esta realimentación
 modifica la asignación vertical, pero no altera la matriz final de 5 filas por 10 columnas.
 
@@ -896,7 +896,7 @@ El procedimiento de aceptación y filtrado se describe en la Sección~\ref{sec:m
 \label{sec:mt-v2}
 
 Recordar un obstáculo requiere ubicar observaciones sucesivas en un marco común. La estimación de
-movimiento permite esa asociación; el mapa acumula evidencia y la velocidad del usuario permite
+movimiento permite esa asociación. El mapa acumula evidencia y la velocidad del usuario permite
 evaluar su relevancia para una posible colisión.
 
 \subsection{Estimación de pose y coherencia temporal}
@@ -923,7 +923,7 @@ completo de cierre de lazo y optimización global.
 \subsubsection{Filtro de Madgwick para orientación IMU}
 
 En v2, Madgwick estima una orientación filtrada a partir del acelerómetro y el giróscopo.
-La IMU unificada del sensor aporta esas mediciones; su publicación por el driver no equivale
+La IMU unificada del sensor aporta esas mediciones. Su publicación por el driver no equivale
 por sí misma a una estimación de orientación. Las conexiones entre driver, filtro y odometría
 se documentan en la Sección~\ref{sec:arq-sensor}.
 
@@ -964,7 +964,7 @@ donde ${}^S\!\boldsymbol{\omega}_t$ es la velocidad angular expresada en el marc
 ${}^S_E\hat{q}_{\mathrm{est},t-1}$ es la orientación estimada en la muestra anterior. En la
 rama superior, el acelerómetro normalizado ${}^S\hat{a}_t$ define la dirección de gravedad
 observada. La diferencia respecto de la gravedad predicha por el cuaternión anterior se
-expresa mediante la función objetivo $f_g$; su jacobiano $J_g$ permite obtener la dirección
+expresa mediante la función objetivo $f_g$. Su jacobiano $J_g$ permite obtener la dirección
 de corrección:
 \begin{equation}
   \nabla f_g =
@@ -1021,10 +1021,10 @@ consecutivos \cite{Hartley2004}. En v2 se utiliza \texttt{rgbd\_odometry} de RTA
 color y la IMU filtrada. Conceptualmente, detecta rasgos visuales, los asocia entre cuadros y
 usa la profundidad para convertir sus píxeles en correspondencias métricas 3D. La
 transformación rígida que mejor explica esas correspondencias produce un incremento de pose.
-Las asociaciones incorrectas deben rechazarse como valores atípicos; la falta de textura, las
+Las asociaciones incorrectas deben rechazarse como valores atípicos. La falta de textura, las
 oclusiones y el desenfoque por movimiento pueden reducir o interrumpir el seguimiento.
 
-El marco \texttt{odom} no representa un sistema global absoluto; es un marco local continuo, con
+El marco \texttt{odom} no representa un sistema global absoluto. Es un marco local continuo, con
 origen definido al inicio de la ejecución y con deriva acumulada a largo plazo. Esta propiedad es
 suficiente para un mapa local de corto alcance, porque la coherencia requerida abarca segundos y
 metros recientes, no un mapa permanente de todo lo recorrido previamente.
@@ -1037,7 +1037,7 @@ derecha, $y$ hacia abajo y $z$ hacia adelante. El sistema combina ambas perspect
 publica odometría en sus marcos ROS, mientras que el pipeline geométrico interno trabaja con
 la convención óptica de la cámara.
 
-La transformación entre convenciones no altera la información física; solo expresa la misma
+La transformación entre convenciones no altera la información física. Solo expresa la misma
 pose en ejes compatibles con la grilla local. Para el mapa 2D se conserva la posición
 horizontal del sensor y el yaw extraído de la orientación. Roll y pitch no se aplican en esta
 etapa porque la nube ya fue alineada con gravedad en v1. Esta separación evita mezclar la
@@ -1066,8 +1066,8 @@ evitan interpretar un cambio de base como movimiento físico adicional.
 
 El mapa local combina observaciones y poses producidas a frecuencias distintas. Asociar datos solo
 por orden de llegada puede aplicar una pose incorrecta a una nube y desplazar artificialmente los
-obstáculos. La sincronización exacta exige sellos iguales; la aproximada acepta una diferencia
-acotada; la selección de la última pose anterior mantiene causalidad pero introduce retardo; y la
+obstáculos. La sincronización exacta exige sellos iguales. La aproximada acepta una diferencia
+acotada. La selección de la última pose anterior mantiene causalidad pero introduce retardo. La
 interpolación estima una pose al instante de la observación a partir de muestras vecinas.
 
 En primera aproximación, un desfase $\Delta t$ durante un movimiento con velocidad lineal $v$ y
@@ -1100,7 +1100,7 @@ representación 2D.
 La grilla de ocupación fue introducida por Elfes \cite{Elfes1989} como una discretización
 probabilística del espacio. Cada celda $m_i$ almacena la probabilidad de ocupación
 condicionada al historial de observaciones $z_{1:t}$. Antes de observarla se parte de una
-probabilidad \emph{a priori}; cada medición aporta evidencia y produce una probabilidad
+probabilidad \emph{a priori}. Cada medición aporta evidencia y produce una probabilidad
 \emph{posterior}. El modelo directo $P(z_t\mid m_i)$ describe qué medición sería esperable dado
 el estado de la celda. Para construir el mapa se utiliza, en cambio, un \emph{modelo inverso del
 sensor} $P(m_i\mid z_t)$: estima si una celda debe considerarse ocupada o libre dada la
@@ -1154,7 +1154,7 @@ probabilidad $0{,}5$, pero solo la segunda contiene información. La codificaci�
 \texttt{nav\_msgs/OccupancyGrid} se describe en el Capítulo~\ref{chap:implementacion}.
 
 La extensión de la ventana no implica que exista una medición en toda esa superficie. La
-cámara aporta observaciones dentro de su campo de visión y alcance; la zona posterior y las
+cámara aporta observaciones dentro de su campo de visión y alcance. La zona posterior y las
 zonas laterales conservan únicamente información observada previamente mientras permanezcan
 dentro del radio local. Las regiones todavía no observadas continúan en estado desconocido.
 
@@ -1189,7 +1189,7 @@ debe convertirse, por lo tanto, en una sucesión de celdas de la grilla. Para el
 \cite{Bresenham1965}. Dado un origen $(x_0,z_0)$ y un destino $(x_1,z_1)$ en coordenadas
 enteras de celda, el algoritmo avanza sobre el eje dominante y decide cuándo incrementar el
 eje subordinado mediante una variable de error acumulado. El resultado es una aproximación
-discreta del segmento formada por celdas contiguas; no es el conjunto geométrico de todas las
+discreta del segmento formada por celdas contiguas. No es el conjunto geométrico de todas las
 celdas que la recta llega a tocar. Esta construcción evita calcular intersecciones en punto
 flotante.
 
@@ -1203,9 +1203,9 @@ frame.
 
 La Figura~\ref{fig:mt-bresenham-rayos} muestra la discretización espacial de ambos casos. La
 línea azul une, en orden, los centros de las celdas seleccionadas por Bresenham desde la cámara
-hasta el destino; por eso no debe interpretarse como la intersección geométrica exacta entre una
+hasta el destino. Por eso no debe interpretarse como la intersección geométrica exacta entre una
 recta y la grilla. Las celdas verdes reciben evidencia libre. Si el retorno corresponde a un
-obstáculo, la última celda se reserva para evidencia ocupada (rojo); si corresponde al suelo, la
+obstáculo, la última celda se reserva para evidencia ocupada (rojo). Si corresponde al suelo, la
 celda final también recibe evidencia libre. En ambos casos el recorrido termina en una observación
 real, no en un punto artificial ubicado en el límite del rango.
 
@@ -1213,7 +1213,7 @@ real, no en un punto artificial ubicado en el límite del rango.
   \centering
   \includegraphics[width=0.95\textwidth]{__Graficos/marco_teorico/bresenham_rayos/salida/bresenham_rayos.png}
   \caption{Recorrido discreto de Bresenham hasta el primer retorno observado: las celdas
-  intermedias reciben evidencia libre; la celda final se marca ocupada si contiene un obstáculo y
+  intermedias reciben evidencia libre. La celda final se marca ocupada si contiene un obstáculo y
   libre si corresponde al suelo. Los sectores sin retorno no generan un rayo.}
   \label{fig:mt-bresenham-rayos}
 \end{figure}
@@ -1227,7 +1227,7 @@ los desplazamientos menores que el tamaño de celda hasta completar una celda. U
 transformación de las observaciones nuevas al marco común, pero no rota la ventana.
 
 El radio de olvido reinicializa además las celdas demasiado alejadas del sensor, aunque todavía
-pertenezcan a la ventana. Ambos mecanismos limitan espacialmente la memoria; su aplicación se
+pertenezcan a la ventana. Ambos mecanismos limitan espacialmente la memoria. Su aplicación se
 describe en la Sección~\ref{sec:metodo-v2-ocupacion}.
 
 \subsubsection{Filtrado espacial y temporal}
@@ -1238,7 +1238,7 @@ el plano local. El filtrado temporal surge de la actualización log-odds: observ
 persistentes refuerzan ocupación y mediciones libres repetidas la reducen. Este comportamiento
 suaviza detecciones esporádicas, aunque requiere saturación y olvido para evitar que el mapa
 se vuelva rígido frente a cambios reales. El olvido puede implementarse por decaimiento temporal,
-por evidencia contradictoria o eliminando regiones que abandonan la ventana local; la política
+por evidencia contradictoria o eliminando regiones que abandonan la ventana local. La política
 adoptada se especifica en la Sección~\ref{sec:metodo-v2-ocupacion}.
 
 \subsection{Evaluación y comunicación del riesgo contextual}
@@ -1247,7 +1247,7 @@ adoptada se especifica en la Sección~\ref{sec:metodo-v2-ocupacion}.
 El mapa local no se transmite directamente al usuario: primero debe reducirse a una indicación
 de riesgo compatible con la salida frontal ya existente. Este bloque describe esa reducción en
 dos pasos. La capa de conciencia espacial selecciona obstáculos relevantes fuera del campo
-frontal y pondera su urgencia mediante el tiempo hasta colisión; la fusión háptica incorpora ese
+frontal y pondera su urgencia mediante el tiempo hasta colisión. La fusión háptica incorpora ese
 resultado sin sustituir la percepción instantánea de v1 ni generar una segunda interfaz de
 salida.
 
@@ -1293,7 +1293,7 @@ El tiempo hasta colisión se define entonces como:
 donde $d$ es la separación entre el contorno corporal y el obstáculo, mientras que $v_c$ es la
 componente de velocidad dirigida hacia él.
 El modelo supone obstáculo estacionario y velocidad del usuario constante durante el horizonte
-analizado; no predice el movimiento de terceros.
+analizado. No predice el movimiento de terceros.
 La ecuación~\ref{eq:ttc} prioriza urgencia dinámica, no solo proximidad geométrica. La
 intensidad asociada puede escalarse linealmente entre un tiempo mínimo y un horizonte máximo:
 \begin{equation}
@@ -1307,11 +1307,11 @@ intensidad asociada puede escalarse linealmente entre un tiempo mínimo y un hor
 \end{equation}
 Los límites temporales, las regiones semánticas, la histéresis, la vigencia de los datos y la
 selección de una fuente de velocidad son decisiones del método. Deben explicitarse porque el TTC
-depende linealmente de la velocidad elegida; se detallan en la
+depende linealmente de la velocidad elegida. Se detallan en la
 Sección~\ref{sec:metodo-v2-riesgo}.
 
 La Figura~\ref{fig:mt-riesgo-ttc} reúne estas relaciones en una vista superior. El vector
-$\mathbf v$ determina el eje de la zona compatible con colisión; $v_c$ es su proyección sobre
+$\mathbf v$ determina el eje de la zona compatible con colisión, y $v_c$ es su proyección sobre
 la dirección del obstáculo. La distancia $d$ se mide desde el contorno corporal y no desde el
 centro de la pose. Los valores numéricos constituyen un ejemplo geométrico reproducible, no un
 resultado experimental.
@@ -1320,7 +1320,7 @@ resultado experimental.
   \centering
   \includegraphics[width=0.96\textwidth]{__Graficos/marco_teorico/riesgo_ttc/salida/riesgo_ttc.png}
   \caption{Geometría empleada para seleccionar un riesgo contextual y calcular el tiempo hasta
-  colisión. La zona frontal observable queda a cargo de la percepción frontal; la evaluación
+  colisión. La zona frontal observable queda a cargo de la percepción frontal. La evaluación
   contextual considera las regiones laterales y posterior.}
   \label{fig:mt-riesgo-ttc}
 \end{figure}
@@ -1346,8 +1346,8 @@ una convención que debe verificarse con usuarios y con el dispositivo físico d
 \label{sec:mt-metrics}
 
 Una evaluación de clasificación compara cada predicción con una referencia. Un verdadero
-positivo ($TP$) es una ocupación detectada que existe en la referencia; un falso positivo ($FP$)
-es una ocupación inexistente; y un falso negativo ($FN$), una ocupación real omitida. A partir de
+positivo ($TP$) es una ocupación detectada que existe en la referencia. Un falso positivo ($FP$)
+es una ocupación inexistente. Un falso negativo ($FN$) es una ocupación real omitida. A partir de
 estos conteos:
 \begin{equation}
   \mathrm{precision}=\frac{TP}{TP+FP},\qquad
@@ -1356,8 +1356,8 @@ estos conteos:
   {\mathrm{precision}+\mathrm{recall}}.
   \label{eq:classification-metrics}
 \end{equation}
-La precisión cuantifica qué proporción de las detecciones fue correcta; el \emph{recall}, qué
-proporción de los obstáculos existentes fue detectada; y $F_1$ resume ambas magnitudes. La
+La precisión cuantifica qué proporción de las detecciones fue correcta. El \emph{recall} indica qué
+proporción de los obstáculos existentes fue detectada. El índice $F_1$ resume ambas magnitudes. La
 latencia \emph{end-to-end}, la tasa de publicación, la estabilidad temporal y el consumo de
 recursos también requieren extremos, ventanas y condiciones explícitas. Su selección por versión,
 las referencias y los procedimientos concretos se establecen en el
