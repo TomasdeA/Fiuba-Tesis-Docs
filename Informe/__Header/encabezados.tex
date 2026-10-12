@@ -1,0 +1,45 @@
+% Las aperturas de capítulo usan plain. Las páginas siguientes usan fancy.
+\newcommand{\logocabecera}{\includegraphics[height=23pt]{Includes/logofiuba.png}}
+\newcommand{\textocabecera}[1]{%
+    \parbox[b]{0.80\textwidth}{\raggedleft\small\nouppercase{#1}}%
+}
+
+\fancypagestyle{fancy}{%
+    \fancyhf{}
+    \fancyhead[L]{\logocabecera}
+    \fancyhead[R]{\textocabecera{\leftmark}}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+\fancypagestyle{plain}{%
+    \fancyhf{}
+    \fancyhead[L]{\logocabecera}
+    \fancyhead[R]{\textocabecera{\titulo}}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+\pagestyle{fancy}
+
+% Conservar el nombre del capítulo aunque cambie la sección de la página.
+% \@chapapp pasa de «Capítulo» a «Apéndice» al entrar en los anexos.
+\makeatletter
+\renewcommand{\chaptermark}[1]{%
+    \markboth{%
+        \ifnum\c@secnumdepth>\m@ne
+            \@chapapp~\thechapter\space-\space
+        \fi
+        #1%
+    }{}%
+}
+
+% Actualizar también la cabecera de capítulos sin número, índices y bibliografía.
+\let\informe@schapter\@schapter
+\renewcommand{\@schapter}[1]{%
+    \markboth{#1}{}%
+    \informe@schapter{#1}%
+}
+\makeatother
