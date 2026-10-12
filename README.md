@@ -27,7 +27,7 @@ Informe/
 ├── main.pdf             # PDF generado
 ├── Desarrollo/          # Capítulos y secciones del informe
 ├── Notas/               # Notas técnicas y borradores de desarrollo
-├── _Imagenes/           # Figuras e imágenes
+├── __Imagenes/           # Figuras e imágenes
 ├── _Tablas/             # Tablas
 ├── __Graficos/          # Diagramas fuente
 ├── __Header/            # Paquetes, comandos y carátula

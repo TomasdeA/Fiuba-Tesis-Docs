@@ -14,7 +14,7 @@ información que se conserva o se descarta en cada transformación.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{_Imagenes/marco_teorico/flujo_representaciones/flujo_representaciones.png}
+  \includegraphics[width=\textwidth]{__Imagenes/marco_teorico/flujo_representaciones/flujo_representaciones.png}
   \caption{Transformaciones y reducciones de información desde la escena física hasta la
   intensidad háptica. Las anotaciones naranjas indican la información descartada o resumida en
   cada etapa.}
@@ -500,21 +500,21 @@ como se muestra en la Figura~\ref{fig:euler-angles}.
   \centering
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/roll_30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll_30.png}
     \subcaption{Roll $=30^\circ$: rotación alrededor de $z$.}
     \label{fig:cam-roll-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/pitch_n30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_n30.png}
     \subcaption{Pitch $=-30^\circ$: rotación alrededor de $x$.}
     \label{fig:cam-pitch-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/yaw_30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/yaw_30.png}
     \subcaption{Yaw $=30^\circ$: rotación alrededor de $y$.}
     \label{fig:cam-yaw-30}
   \end{minipage}
@@ -538,7 +538,7 @@ casi verticalmente hacia abajo.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.45\textwidth]{_Imagenes/local_mapper/pitch_n90.png}
+  \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/pitch_n90.png}
   \caption{Singularidad \emph{gimbal lock}: con pitch $=-90^\circ$ la cámara apunta
     verticalmente hacia abajo y los ejes de roll y yaw quedan alineados.}
   \label{fig:cam-gimbal}
@@ -567,14 +567,14 @@ misma orientación física.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/roll30_pitch_n25.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll30_pitch_n25.png}
     \subcaption{Roll y pitch compuestos en un único cuaternión.}
     \label{fig:cam-quat-composed}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/gimbal_lock_ambiguous.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/gimbal_lock_ambiguous.png}
     \subcaption{Orientación en la singularidad de Euler.}
     \label{fig:cam-quat-gimbal-ambiguous}
   \end{minipage}
@@ -602,7 +602,7 @@ ambas contribuciones a partir de una única muestra no es posible.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.45\textwidth]{_Imagenes/local_mapper/horizontal.png}
+  \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/horizontal.png}
   \caption{Cámara D435i en posición horizontal. El acelerómetro mide $(0,-g,0)$ en la
     convención óptica usada por la cadena de procesamiento.}
   \label{fig:cam-horizontal}
@@ -635,14 +635,14 @@ forma explícita.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/horizontal.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/horizontal.png}
     \subcaption{Caso identidad: $\hat{\mathbf{a}}=\hat{\mathbf{b}}$.}
     \label{fig:rot-min-identity}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/pitch_180.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_180.png}
     \subcaption{Caso antiparalelo: $\hat{\mathbf{a}}=-\hat{\mathbf{b}}$.}
     \label{fig:rot-min-antiparallel}
   \end{minipage}
@@ -779,10 +779,7 @@ idea sobre un corte bidimensional, usando la convención geométrica adoptada en
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.88\textwidth]{_Imagenes/mapeo/ransac/ransac_plano_inliers_2d.png}
-  \caption{Esquema bidimensional de RANSAC para ajuste de planos. Cada hipótesis se genera a partir
-  de tres puntos y luego se cuentan como \emph{inliers} las muestras cuya distancia al plano
-  candidato es menor que la tolerancia $\varepsilon$. Elaboración propia.}
+  \includegraphics[width=0.88\textwidth]{__Imagenes/mapeo/ransac/ransac_plano_inliers_2d.png}
   \label{fig:mt-ransac-plano-inliers}
 \end{figure}
 
@@ -1006,11 +1003,7 @@ Madgwick~\cite{MadgwickInternalReport2010}.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.94\textwidth]{_Imagenes/madgwick/diagrama_control.png}
-  \caption{Diagrama de bloques del filtro de Madgwick para una implementación IMU sin
-  magnetómetro. La estimación propagada mediante el giróscopo se corrige por descenso de
-  gradiente a partir de la dirección de gravedad observada por el acelerómetro, y luego se
-  integra y normaliza. Fuente: Madgwick~\cite[Fig.~2]{MadgwickInternalReport2010}.}
+  \includegraphics[width=0.94\textwidth]{__Imagenes/madgwick/diagrama_control.png}
   \label{fig:mt-madgwick-bloques}
 \end{figure}
 

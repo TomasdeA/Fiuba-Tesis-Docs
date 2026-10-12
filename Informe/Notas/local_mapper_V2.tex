@@ -43,7 +43,7 @@ inclinación de la cámara.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.45\textwidth]{_Imagenes/local_mapper/horizontal.png}
+  \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/horizontal.png}
   \caption{Cámara D435i en posición horizontal. El acelerómetro mide
            $(0,\,-g,\,0)$ y no se requiere corrección alguna.}
   \label{fig:cam-horizontal}
@@ -64,21 +64,21 @@ ilustra en la Figura~\ref{fig:euler-angles}.
   \centering
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/roll_30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll_30.png}
     \subcaption{Roll $= 30°$: rotación \\ alrededor de $z$.}
     \label{fig:cam-roll-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/pitch_n30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_n30.png}
     \subcaption{Pitch $= -30°$: rotación \\ alrededor de $x$.}
     \label{fig:cam-pitch-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/yaw_30.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/yaw_30.png}
     \subcaption{Yaw $= 30°$: rotación \\ alrededor de $y$.}
     \label{fig:cam-yaw-30}
   \end{minipage}
@@ -129,7 +129,7 @@ mediante cuaterniones, eliminando el problema de forma estructural.
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.45\textwidth]{_Imagenes/local_mapper/pitch_n90.png}
+  \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/pitch_n90.png}
   \caption{Singularidad \emph{gimbal lock}: con pitch $= -90°$ la cámara apunta
            verticalmente hacia abajo, el eje de roll ($z$) queda alineado con el
            eje de yaw ($y$) y la representación por ángulos de Euler se vuelve
@@ -210,7 +210,7 @@ Euler no pueden distinguir en la singularidad.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/roll30_pitch_n25.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll30_pitch_n25.png}
     \subcaption{Roll $= 30°$ y pitch $= -25°$ compuestos. \\
                 $q = (0{,}943,\; -0{,}209,\; -0{,}056,\; 0{,}253)$.}
     \label{fig:cam-quat-composed}
@@ -218,7 +218,7 @@ Euler no pueden distinguir en la singularidad.
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/gimbal_lock_ambiguous.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/gimbal_lock_ambiguous.png}
     \subcaption{Pitch $= -90°$, yaw $= 45°$: orientación en la singularidad. \\
                 $q = (0{,}653,\; -0{,}653,\; 0{,}271,\; -0{,}271)$.}
     \label{fig:cam-quat-gimbal-ambiguous}
@@ -310,7 +310,7 @@ Figura~\ref{fig:rot-min-cases}.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/horizontal.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/horizontal.png}
     \subcaption{Horizontal: $\hat{\mathbf{a}} = (0,-1,0) = \hat{\mathbf{b}}$. \\
                 El cuaternión calculado es la identidad.}
     \label{fig:rot-min-identity}
@@ -318,7 +318,7 @@ Figura~\ref{fig:rot-min-cases}.
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/local_mapper/pitch_180.png}
+    \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_180.png}
     \subcaption{Caso degenerado: pitch $= 180°$, $\hat{\mathbf{a}} = (0,+1,0) = -\hat{\mathbf{b}}$. \\
                 $\hat{\mathbf{a}}\times\hat{\mathbf{b}} = \mathbf{0}$:
                 eje indeterminado, se adopta rotación de $180°$ alrededor de $\hat{x}$,
@@ -476,7 +476,7 @@ experimentos:
 \iffalse
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.95\textwidth]{_Imagenes/mapeo/rviz_aligned_cloud.png}
+    \includegraphics[width=0.95\textwidth]{__Imagenes/mapeo/rviz_aligned_cloud.png}
     \caption{Comparación en RViz de la nube cruda (semitransparente) y la nube
     alineada a gravedad (opaca) junto con la imagen de color de
     referencia. Se observa la corrección del eje vertical introducida

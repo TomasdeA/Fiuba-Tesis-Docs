@@ -317,14 +317,14 @@ una escena real.
   \centering
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/metodo/gravity_aligment/descarte-piso.png}
+    \includegraphics[width=\textwidth]{__Imagenes/metodo/gravity_aligment/descarte-piso.png}
     \caption{Puntos clasificados como suelo}
     \label{fig:metodo-ransac-ground}
   \end{subfigure}
   \hfill
   \begin{subfigure}[b]{0.48\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{_Imagenes/metodo/gravity_aligment/descarte-techo.png}
+    \includegraphics[width=\textwidth]{__Imagenes/metodo/gravity_aligment/descarte-techo.png}
     \caption{Puntos descartados como región superior}
     \label{fig:metodo-ceiling-cut}
   \end{subfigure}
@@ -378,13 +378,7 @@ La Figura~\ref{fig:metodo-realimentacion-altura} resume el filtrado y la actuali
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{_Imagenes/metodo/Altura/Altura.png}
-  \caption[Realimentación de la altura de cámara]{Procedimiento de realimentación geométrica de la
-  altura. Solo una estimación de suelo válida, con soporte e inclinación compatibles, atraviesa el
-  filtrado temporal. El control de saltos conserva la altura ante cambios aislados y admite
-  cambios grandes confirmados por varias estimaciones coherentes, que activan una transición
-  gradual con mayor respuesta. Cuando el cambio es suficiente, se publica la nueva altura y se adapta la
-  extensión vertical de la grilla. Si la estimación se rechaza, se conserva la altura anterior.}
+  \includegraphics[width=\textwidth]{__Imagenes/metodo/Altura/Altura.png}
   \label{fig:metodo-realimentacion-altura}
 \end{figure}
 
