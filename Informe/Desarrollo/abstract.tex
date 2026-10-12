@@ -7,9 +7,8 @@ these technologies are seldom applied to the problem of personal assisted mobili
 
 The main focus of this thesis is to study, evaluate, and adapt existing technologies, including
 active stereo depth sensing, probabilistic occupancy grids, inertial data fusion, and the ROS 2
-ecosystem. The contribution does not lie in the creation of novel techniques, but rather in
-determining which of these technologies are most suitable and how to integrate them to build a
-functional, low-cost assistive device, while considering the constraints of a portable system:
+ecosystem. The contribution consists in selecting and integrating these technologies to build a
+functional, low-cost assistive device, considering the constraints of a portable system:
 limited embedded computing resources and low latency. The choice of the haptic channel as the
 output interface is grounded in the principle of sensory substitution: the brain can reorganize to
 interpret tactile stimuli as spatial information when vision is reduced or absent. On that basis,
@@ -21,18 +20,18 @@ stage.
 Specifically, a ROS 2 module is implemented to transform measurements from an Intel RealSense
 D435i camera into a compact representation of the immediate surroundings. The configuration
 includes head mounting of the camera and deployment on Raspberry Pi~5, with parameters to adjust
-acquisition and processing load. The development follows three incremental
-versions. The v0 version prioritizes a direct transformation with few processing stages: it reduces the depth image to
-a grid of 5 rows by 10 columns, converts it to haptic intensities, and generates the UART frame
-intended for the physical interface of the project's second stage, while also providing a visualization of the results for
-debugging purposes.
+acquisition and processing load. The development follows three incremental versions.
+Version v0 prioritizes a direct transformation with few processing stages: it reduces the depth
+image to a grid of 5 rows by 10 columns, converts it to haptic intensities, and generates the UART
+frame intended for the physical interface of the project's second stage. It also provides a
+visualization of the results for debugging.
 Building on this basis, v1 improves measurement interpretation: it aligns the point cloud with
 gravity, removes ground points and an excluded upper region, and groups obstacles by direction
 and height. Finally, v2 adds spatial memory by using the filtered output of v1
 to build and maintain a 2D local occupancy map based on log-odds, with Bresenham ray casting,
 a sliding window and RGB-D odometry assisted by inertial orientation, preserving recent obstacle
-information even after obstacles leave the camera's field of
-view. A fusion node combines this spatial memory with the instantaneous frontal perception of v1.
+information even after obstacles leave the camera's field of view. A fusion node combines this
+spatial memory with the instantaneous frontal perception of v1.
 
 The system evaluation covers depth error, end-to-end latency, obstacle detection precision and
 recall, temporal stability of the local map, and resource consumption. The analysis compares

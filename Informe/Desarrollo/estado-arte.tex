@@ -3,7 +3,7 @@
 \label{sec:ea-dispositivos}
 
 Este capítulo presenta una revisión narrativa de antecedentes seleccionados por su relación con
-las decisiones centrales de la tesis: modalidad de sensado, forma de realimentación, resolución
+las decisiones centrales de la tesis: modalidad de sensado, forma de retroalimentación, resolución
 espacial, memoria temporal y plataforma de cómputo. La selección no pretende ser exhaustiva ni
 sostener afirmaciones sobre toda la bibliografía disponible. Las conclusiones se limitan a los
 trabajos incluidos y citados en las secciones siguientes.
@@ -16,7 +16,7 @@ Sección~\ref{sec:mt-sustitucion}.
 
 En el ámbito de la movilidad, los dispositivos electrónicos de ayuda
 (\emph{Electronic Travel Aids}, ETA) utilizan canales sensoriales alternativos para comunicar
-el entorno, con distintas formas de sensado y realimentación.
+el entorno, con distintas formas de sensado y retroalimentación.
 Dakopoulos y Bourbakis \cite{Dakopoulos2010} presentan una revisión exhaustiva de estos sistemas,
 clasificándolos según el tipo de sensor (ultrasónico, infrarrojo, láser, cámara), el mecanismo de
 retroalimentación (auditivo, háptico, voz) y la zona del cuerpo en la que presentan la estimulación
@@ -82,7 +82,7 @@ ninguna forma de acumulación temporal de observaciones.
 \label{sec:ea-rgbd}
 
 Las cámaras de profundidad amplían la resolución espacial disponible. Los siguientes antecedentes
-permiten comparar cómo se aprovecha esa información: como realimentación del fotograma actual o
+permiten comparar cómo se aprovecha esa información: como retroalimentación del fotograma actual o
 como entrada de una representación persistente del entorno.
 
 \subsubsection{Percepción instantánea sin memoria temporal}
@@ -94,7 +94,7 @@ sonora estereofónica por conducción ósea. El prototipo integra la cámara y u
 corporal, pero ejecuta el procesamiento en una Microsoft Surface Pro~3 conectada por USB, por lo
 que no constituye una solución de cómputo embebido autocontenida. No obstante, los autores presentan
 la implementación como un prototipo vestible y su operación no requiere ocupar las manos. El
-criterio de oídos libres no se considera satisfecho porque la realimentación utiliza el canal
+criterio de oídos libres no se considera satisfecho porque la retroalimentación utiliza el canal
 auditivo, aunque los auriculares de conducción ósea no bloqueen físicamente el oído. El trabajo
 demuestra que la
 densidad espacial del sensor RGB-D se puede explotar para mejorar la cobertura de detección respecto
@@ -275,9 +275,9 @@ emplean una estimación visual-inercial sobre una computadora portátil, mientra
 al.~\cite{Zhang2021DVIO} usan DVIO con optimización de grafos sobre una plataforma robótica. En esta
 tesis se evaluó inicialmente el registro ICP de nubes y se adoptó finalmente
 \texttt{rgbd\_odometry}, del paquete \texttt{rtabmap\_odom} de RTAB-Map. El filtro Madgwick entrega
-una orientación obtenida de acelerómetro y giróscopo como entrada auxiliar. No se presenta esta
-configuración como una VIO estrechamente acoplada, porque RTAB-Map no optimiza conjuntamente los
-estados visuales e inerciales en el esquema utilizado. La Tabla~\ref{tab:comparacion-odom} resume
+una orientación obtenida del acelerómetro y el giróscopo como entrada auxiliar. En esta
+configuración, los estados visuales e inerciales se estiman por separado, por lo que el esquema
+se distingue de una VIO estrechamente acoplada. La Tabla~\ref{tab:comparacion-odom} resume
 las alternativas relevantes y el papel de cada fuente.
 
 \begin{table}[htbp]

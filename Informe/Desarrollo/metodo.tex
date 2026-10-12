@@ -266,8 +266,8 @@ separa dos operaciones sucesivas: primero se establece una vertical común media
 y luego se mide la inclinación que el piso conserva dentro de ese marco. Para esta observación, el
 plano alineado presenta una pendiente frontal de $+3{,}5^\circ$, una pendiente lateral de
 $-3{,}6^\circ$ y una inclinación tridimensional total cercana a $5{,}0^\circ$. Estas magnitudes
-describen el plano detectado después de compensar el roll y el pitch de la cámara. No describen una
-segunda rotación aplicada a ella. Las pendientes mostradas se obtuvieron mediante un ajuste del
+describen el plano detectado después de compensar el roll y el pitch de la cámara, sin introducir
+una segunda rotación sobre ella. Las pendientes mostradas se obtuvieron mediante un ajuste del
 plano para elaborar la figura. Su comparación con el estimador del sistema se presenta en el
 Capítulo~\ref{chap:resultados}.
 
@@ -278,8 +278,8 @@ tolerancia adaptativa global: acepta los puntos situados dentro de ella y tambi�
 por debajo del plano. Esta asimetría evita convertir en obstáculos pequeñas penetraciones debidas
 al ruido. Las cotas y el valor de respaldo se documentan en el Capítulo~\ref{chap:implementacion}.
 
-Para aceptar el candidato de RANSAC no basta con encontrar muchos inliers, también se exige que su
-normal sea compatible con el eje vertical y que la calidad relativa supere un mínimo. Para evitar saltos
+La aceptación del candidato de RANSAC requiere soporte suficiente de inliers, una normal
+compatible con el eje vertical y una calidad relativa superior al mínimo. Para evitar saltos
 cuando el suelo queda parcialmente visible, se conserva un plano previo válido y se lo reutiliza si
 continúa explicando la nube actual con suficiente soporte. Esta caché temporal reduce
 intermitencias sin convertir el plano en una constante: si deja de cumplir los criterios de
@@ -357,13 +357,13 @@ publica solo cuando la variación supera un umbral. Además, la altura se actual
 plano de suelo cumple condiciones más estrictas de inclinación, calidad e inliers que las usadas
 para segmentar obstáculos.
 
-Esta realimentación estabiliza la ventana vertical del encoder de obstáculos y permite adaptarla
+Esta realimentación estabiliza la ventana vertical del codificador de obstáculos y permite adaptarla
 a distintos usuarios y montajes. A partir de las estimaciones aceptadas, el sistema ajusta el
 límite inferior de la grilla al suelo observado, con suficiente inercia para no trasladar ruido
 de RANSAC a la salida háptica.
 
-Un salto aislado se rechaza. Un cambio grande sostenido puede confirmarse mediante
-varias estimaciones coherentes y adaptarse con una transición gradual. Ante un plano inválido
+Los saltos aislados se rechazan, mientras que un cambio grande sostenido puede confirmarse
+mediante varias estimaciones coherentes y adaptarse con una transición gradual. Ante un plano inválido
 o un cambio todavía no confirmado se conserva la última altura publicada. Antes de la primera
 estimación aceptada se utiliza el límite nominal configurado. Las constantes de confirmación y
 transición se detallan en el Capítulo~\ref{chap:implementacion}. Así, las filas no cambian de significado según cuál sea el punto más bajo visible
@@ -381,7 +381,9 @@ La Figura~\ref{fig:metodo-realimentacion-altura} resume el filtrado y la actuali
   \includegraphics[width=\textwidth]{_Imagenes/metodo/Altura/Altura.png}
   \caption[Realimentación de la altura de cámara]{Procedimiento de realimentación geométrica de la
   altura. Solo una estimación de suelo válida, con soporte e inclinación compatibles, atraviesa el
-  filtrado temporal. Cuando el cambio es suficiente, se publica la nueva altura y se adapta la
+  filtrado temporal. El control de saltos conserva la altura ante cambios aislados y admite
+  cambios grandes confirmados por varias estimaciones coherentes, que activan una transición
+  gradual con mayor respuesta. Cuando el cambio es suficiente, se publica la nueva altura y se adapta la
   extensión vertical de la grilla. Si la estimación se rechaza, se conserva la altura anterior.}
   \label{fig:metodo-realimentacion-altura}
 \end{figure}
@@ -400,10 +402,10 @@ definida en la Sección~\ref{sec:metodo-v1-proyeccion}. Esta métrica representa
 plano horizontal y evita asignar una proximidad artificial a obstáculos laterales por considerar
 solo su componente frontal.
 
-El encoder acumula primero sobre una resolución angular interna mayor, dentro de un intervalo
+El codificador acumula primero sobre una resolución angular interna mayor, dentro de un intervalo
 operativo definido a partir de observaciones en el marco alineado con gravedad, y luego reduce esa
 representación a las columnas publicadas según la apertura activa. Así, cambiar la apertura no
-requiere reconstruir el pipeline ni modificar la dimensión final de la futura interfaz háptica. La
+requiere reconstruir la cadena de procesamiento ni modificar la dimensión final de la futura interfaz háptica. La
 partición por ángulo se fundamenta en la Sección~\ref{sec:mt-representacion-compacta}.
 
 La representación conserva cinco bandas verticales y diez columnas de salida. La
@@ -482,7 +484,7 @@ y la gestión del búfer se documentan en el Capítulo~\ref{chap:implementacion}
 \subsection{Evidencia ocupada y evidencia libre}
 \label{sec:metodo-v2-evidencia}
 
-El mapa local recibe dos tipos de evidencia derivados del mismo frame filtrado. Los puntos
+El mapa local recibe dos tipos de evidencia derivados del mismo cuadro filtrado. Los puntos
 clasificados como obstáculo incrementan ocupación y los puntos de suelo aportan evidencia libre
 directa en sus celdas proyectadas. Esta última permite corregir una ocupación cuando una
 observación nueva contradice el estado previo. La interpretación probabilística se fundamenta en
@@ -496,7 +498,7 @@ mientras que los puntos de obstáculo mantienen su altura en la nube de salida. 
 mapeador, de ambos tipos de evidencia se toman las componentes $(X,Z)$ del marco alineado con la
 gravedad. Estas se transforman al marco \texttt{odom} mediante el ángulo de \emph{yaw} y la
 traslación horizontal estimados, y luego se discretizan en la grilla. En consecuencia, la altura
-sí interviene en la clasificación previa, pero no en la selección de la celda que recibe la
+interviene en la clasificación previa, pero no en la selección de la celda que recibe la
 actualización. Esta reducción permite representar el entorno mediante un mapa 2D, aunque puede
 superponer observaciones que en la escena pertenecen a alturas diferentes.
 
@@ -512,18 +514,19 @@ que interseca la región corporal considerada.
 
 La Figura~\ref{fig:metodo-evidencia-ocupada-libre} reúne la observación cruda, su clasificación 3D
 y la evidencia 2D de un cuadro aislado para dos casos complementarios. La reconstrucción parte
-sin memoria previa. Por ello no muestra la protección de ocupaciones acumuladas. En E1-C, la persona cercana oculta el
+sin memoria previa, por lo que muestra la incorporación del cuadro y deja fuera la protección
+de ocupaciones acumuladas. En E1-C, la persona cercana oculta el
 suelo inmediatamente delante de la cámara: allí el barrido completa como libres las celdas
 anteriores al primer retorno. En E1-G, el suelo observado detrás de la estructura elevada se
 conserva como evidencia libre directa. En la última columna, las celdas verdes proceden del suelo,
-las naranjas son el aporte exclusivo del raycasting y las rojas son destinos ocupados.
+las naranjas son el aporte exclusivo del trazado de rayos y las rojas son destinos ocupados.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{__Graficos/metodo/evidencia_ocupada_libre/salida/evidencia_ocupada_libre_R01.png}
   \caption[Evidencia ocupada y libre]{De izquierda a derecha se muestran la profundidad cruda, la
   clasificación tridimensional y la actualización 2D resultante. La fila superior corresponde a E1-C: ante la
-  persona cercana, el raycasting aporta las celdas libres comprendidas entre el sensor y el primer
+  persona cercana, el trazado de rayos aporta las celdas libres comprendidas entre el sensor y el primer
   retorno. La fila inferior corresponde a E1-G: el suelo medido detrás de la estructura elevada
   permanece como evidencia libre directa.}
   \label{fig:metodo-evidencia-ocupada-libre}
@@ -573,8 +576,10 @@ de la ventana. Además, se aplica un radio de olvido alrededor del sensor: aunqu
 fuera de ese círculo se reinicializan como desconocidas. De esta forma, el sistema conserva memoria
 útil en el entorno inmediato sin convertir el mapa local en una reconstrucción global.
 
-No se aplica decaimiento explícito por edad. Una ocupación pierde evidencia cuando observaciones directas de suelo la
-contradicen o desaparece al quedar fuera del radio de memoria o de la ventana deslizante. En
+La eliminación de ocupaciones se basa en evidencia directa de suelo y en los límites espaciales
+de la memoria, sin aplicar decaimiento explícito por edad. Una ocupación pierde evidencia cuando
+las observaciones directas de suelo la contradicen o desaparece al quedar fuera del radio de
+memoria o de la ventana deslizante. En
 consecuencia, una celda no observada nuevamente puede conservar su estado durante todo el tiempo
 que permanezca dentro de la región local.
 
@@ -582,8 +587,8 @@ La Figura~\ref{fig:metodo-ventana-trayectoria} compara una reconstrucción acumu
 recorrido con la memoria local. La primera se obtiene reproduciendo las mismas nubes y la misma
 odometría, sin borrado por distancia y con una grilla suficientemente amplia para conservar todo
 lo observado. Es una referencia visual estimada por el sistema, no una medición independiente
-del entorno. En operación, el mapa local mantiene sus ejes y su tamaño. Solo cambia su origen en
-odometría. La trayectoria completa se dibuja para visualizar el movimiento, pero no forma parte
+del entorno. En operación, el mapa local mantiene sus ejes y su tamaño, mientras que su origen
+cambia en odometría. La trayectoria completa se dibuja para visualizar el movimiento, pero no forma parte
 de la memoria de ocupación: puede extenderse fuera de la ventana aunque allí ya no se conserve
 ocupación.
 
@@ -623,8 +628,8 @@ mapa y la saturación en los extremos del horizonte temporal. La correspondencia
 activaciones y los riesgos físicos se analiza en el Capítulo~\ref{chap:resultados}.
 
 La velocidad puede obtenerse del dato publicado por la odometría o de la derivada de poses.
-Se prefiere la primera cuando ambas fuentes plausibles son consistentes. Ante discrepancia se
-utiliza la derivada de poses. Si solo una fuente es plausible, se usa esa. Si ninguna lo es,
+Se prefiere la primera cuando ambas fuentes plausibles son consistentes y se utiliza la derivada
+de poses ante discrepancias. Si solo una fuente es plausible, se utiliza esa fuente. Si ninguna lo es,
 se invalida la estimación de velocidad. Luego se filtra la fuente seleccionada antes de evaluar
 cierre. Los controles y constantes se documentan en el Capítulo~\ref{chap:implementacion}.
 
@@ -657,7 +662,7 @@ limitaciones perceptuales expuestas en esa sección.
 
 La cadena resultante mantiene una salida frontal compacta en \texttt{DepthGrid}: v0 la obtiene
 directamente de la profundidad y v1 retira suelo y región superior antes de codificar los
-obstáculos. V2 conserva esa ruta y añade advertencias regionales derivadas de la memoria local.
+obstáculos. La versión v2 conserva esa ruta y añade advertencias regionales derivadas de la memoria local.
 La fusión por máximo produce una única matriz lógica sin atenuar la intensidad frontal. Cuando
 el contexto vence, la salida continúa con la percepción instantánea.
 

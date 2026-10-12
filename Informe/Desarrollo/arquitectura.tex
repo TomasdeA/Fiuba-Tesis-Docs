@@ -30,11 +30,11 @@ modos \code{raw} y \code{filtered}, seleccionados mediante \code{pipeline\_mode}
 comparar las configuraciones alcanzadas en v0 y v1.
 
 \subsection{Topología de v0: percepción directa}
-La versión inicial utiliza exclusivamente la percepción instantánea: imagen de profundidad de la
-cámara, conectada al pipeline mediante remapeos definidos en \texttt{nav\_bringup}, reducción a
-\texttt{DepthGrid} en \texttt{depth\_grid\_encoder}, fusión trivial (passthrough), visualización de
-la salida y serialización para su transmisión UART. La topología resultante se muestra en la
-Figura~\ref{fig:arquitectura-v0}.
+La versión inicial utiliza exclusivamente la percepción instantánea. La imagen de profundidad de
+la cámara ingresa a la cadena mediante los remapeos definidos en \texttt{nav\_bringup} y se reduce
+a \texttt{DepthGrid} en \texttt{depth\_grid\_encoder}. La etapa de fusión conserva la señal
+frontal, que se visualiza y se serializa para su transmisión UART. La topología resultante se
+muestra en la Figura~\ref{fig:arquitectura-v0}.
 
 \begin{figure}[H]
   \centering
@@ -44,9 +44,9 @@ Figura~\ref{fig:arquitectura-v0}.
 \end{figure}
 
 \subsection{Topología de v1: filtrado geométrico}
-Sobre v0 se incorpora \texttt{depth\_obstacle\_filter} para suprimir suelo y techo, alineando la
-nube a gravedad y conservando en la salida únicamente obstáculos relevantes para la marcha. Esta
-etapa reemplaza la fuente directa de \texttt{DepthGrid}, pero conserva sin cambios los nodos de
+Sobre v0 se incorpora \texttt{depth\_obstacle\_filter} para retirar el suelo y la región superior
+excluida. El nodo alinea la nube con la gravedad y conserva en la salida los puntos clasificados
+como obstáculos. Esta etapa reemplaza la fuente directa de \texttt{DepthGrid}, pero conserva sin cambios los nodos de
 generación háptica y transmisión. La topología resultante se muestra en la
 Figura~\ref{fig:arquitectura-v1}.
 
@@ -60,7 +60,7 @@ Figura~\ref{fig:arquitectura-v1}.
 \subsection{Topología de v2: memoria y riesgo contextual}
 La tercera versión agrega memoria espacial mediante \texttt{local\_mapper} y una capa de riesgo
 contextual con \texttt{spatial\_awareness}. Esta capa complementa la percepción frontal instantánea
-con alertas de ocupación lateral o trasera, aprovechando información acumulada en el mapa local y
+con alertas de ocupación lateral o posterior, aprovechando información acumulada en el mapa local y
 el estado de movimiento del usuario. La topología resultante se muestra en la
 Figura~\ref{fig:arquitectura-v2}.
 
@@ -75,7 +75,7 @@ Figura~\ref{fig:arquitectura-v2}.
 
 El sistema utiliza paquetes de soporte para definir los mensajes, los parámetros y los modos de
 ejecución compartidos, componentes opcionales para observar su funcionamiento y una interfaz
-estable con el sensor. Los tópicos publicados por el driver RealSense se remapean a nombres
+estable con el sensor. Los tópicos publicados por el controlador RealSense se remapean a nombres
 internos, de modo que la configuración de la cámara puede cambiar sin modificar los nodos de
 procesamiento.
 
@@ -95,7 +95,7 @@ mensaje destinado a percepción.
 
 La configuración de lanzamiento se centraliza en \code{nav.launch.py}, perteneciente al paquete
 \texttt{nav\_bringup}. Este archivo expone parámetros para habilitar o deshabilitar componentes y
-modos de ejecución, entre ellos: selección de pipeline de percepción
+modos de ejecución, entre ellos: selección de cadena de percepción
 (\texttt{raw}/\texttt{filtered}/\texttt{none}), activación de \texttt{local\_mapper} y
 \texttt{spatial\_awareness}, publicación en hardware y
 herramientas de visualización y depuración. Estas opciones determinan qué nodos se inician y con
@@ -125,7 +125,7 @@ interrumpir la generación del comando háptico.
 \subsection{Adquisición y adaptación de tópicos}
 \label{sec:arq-sensor}
 
-En \code{nav.launch.py} se inicia el driver del paquete \code{realsense2\_camera}
+En \code{nav.launch.py} se inicia el controlador del paquete \code{realsense2\_camera}
 mediante el ejecutable \code{realsense2\_camera\_node}. Los flujos del sensor se publican
 con el prefijo \code{/camera/camera/}, que se abrevia como \code{RS/} en lo que sigue.
 
@@ -135,11 +135,11 @@ ejemplo, \code{RS/depth/image\_rect\_raw}, \code{RS/color/image\_raw} y
 tipo \code{sensor\_msgs/Image}, mientras que \code{RS/depth/camera\_info} y
 \code{RS/color/camera\_info} son tópicos distintos que publican parámetros intrínsecos con tipo
 \code{sensor\_msgs/CameraInfo}. De forma análoga, las mediciones inerciales llegan por tópicos
-específicos del driver y utilizan \code{sensor\_msgs/Imu} como tipo de mensaje.
+específicos del controlador y utilizan \code{sensor\_msgs/Imu} como tipo de mensaje.
 La Tabla~\ref{tab:realsense-plataformas} identifica las versiones de las bibliotecas de adquisición
 utilizadas en los contenedores de la PC de desarrollo y de Raspberry Pi~5.
 
-Cada nodo se suscribe mediante un nombre local, independiente del driver (por ejemplo,
+Cada nodo se suscribe mediante un nombre local, independiente del controlador (por ejemplo,
 \code{depth/image}, \code{accel} o \code{rgb/image}), y los archivos de lanzamiento remapean ese
 nombre al tópico efectivo de RealSense. De esta forma, la selección de la fuente queda fuera de la
 lógica de procesamiento y no se crea una segunda copia de las imágenes. La
@@ -166,7 +166,7 @@ Tabla~\ref{tab:remapper} documenta los remapeos que componen las configuraciones
 \caption[Entradas locales y tópicos efectivos de los consumidores]{Entradas locales de cada nodo
 y tópicos efectivos seleccionados por los archivos de lanzamiento. \code{RS/} abrevia el prefijo
 \code{/camera/camera/}. El tópico \code{/imu/data\_filtered} es la salida de
-\texttt{imu\_filter\_madgwick}, no un tópico del driver. El tópico \code{RS/imu} es la salida
+\texttt{imu\_filter\_madgwick}, no un tópico del controlador. El tópico \code{RS/imu} es la salida
 unificada que el controlador RealSense habilita para v2 mediante
 \code{unite\_imu\_method=1}.}
 \label{tab:remapper}
@@ -177,7 +177,7 @@ Los remapeos de \texttt{depth\_to\_matrix}, \texttt{imu\_filter\_madgwick} y
 \texttt{depth\_obstacle\_filter} se declaran en su lanzador incluido, que lee de su archivo de
 parámetros los nombres RealSense usados como destino. Por tanto, el contrato desacoplado es la
 entrada local de cada nodo. Las herramientas de diagnóstico y grabación que necesitan observar el
-flujo global emplean los nombres del driver.
+flujo global emplean los nombres del controlador.
 
 En v1 se utiliza \code{RS/accel/sample}, y v2 habilita además \code{RS/imu} para alimentar la rama
 Madgwick--RTAB-Map. El papel de ambas entradas se explica en la
@@ -200,9 +200,9 @@ El nodo \code{depth\_to\_matrix} (paquete \texttt{depth\_grid\_encoder}) suscrib
 \code{/perception/haptic\_grid} como \code{custom\_interfaces/msg/HapticGrid}. Finalmente,
 \code{hardware\_manager} recibe la matriz de intensidades para transmitirla por UART.
 \label{sec:arq-hardware}
-Este nodo no procesa distancias: adapta la salida lógica al rango configurado y la serializa para
-el microcontrolador. El escalado, el formato de trama y el control de frecuencia se describen en el
-Capítulo~\ref{chap:implementacion}.
+Este nodo adapta la matriz de intensidades al rango configurado y la serializa para el
+microcontrolador, a partir de la salida lógica ya calculada. El escalado, el formato de trama y
+el control de frecuencia se describen en el Capítulo~\ref{chap:implementacion}.
 
 La Figura~\ref{fig:mensajes-v0} explicita el contrato de datos de esta ruta. Cada flecha indica el
 nombre del tópico, el tipo de mensaje y su contenido relevante. El diagrama distingue así la
@@ -224,7 +224,7 @@ Secciones~\ref{sec:metodo-v0-depthgrid} y~\ref{sec:metodo-v0-intensidad}.
 
 El nodo \code{depth\_obstacle\_filter}, ejecutado mediante \code{depth\_obstacle\_filter\_node} del
 paquete homónimo, suscribe la imagen de profundidad, sus parámetros intrínsecos y el acelerómetro
-del driver. El nodo publica \texttt{/depth\_obstacle\_filter/obstacle\_cloud} como salida
+del controlador. El nodo publica \texttt{/depth\_obstacle\_filter/obstacle\_cloud} como salida
 principal, y cuando se habilita la interfaz hacia mapeo local también publica la evidencia de
 suelo en \texttt{/depth\_obstacle\_filter/ground\_evidence}. De forma adicional emite
 \texttt{/depth\_obstacle\_filter/camera\_height} (\texttt{std\_msgs/Float32}) para informar la
@@ -277,7 +277,7 @@ El nodo \code{local\_mapper}, ejecutado mediante \code{occupancy\_mapper\_node} 
 ocupada y libre publicadas por \texttt{depth\_obstacle\_filter}, junto con
 \texttt{nav\_odom} y la altura de cámara. Es responsable de mantener la memoria espacial y publica
 \texttt{nav\_msgs/OccupancyGrid} en \texttt{/local\_mapper/occupancy\_grid}
-con frame \texttt{odom}. También publica la TF dinámica
+en el marco \texttt{odom}. También publica la TF dinámica
 \texttt{odom}~$\to$~\texttt{gravity\_aligned\_frame} para mantener coherencia
 de marcos entre los nodos de v2. El método de asociación temporal y actualización del mapa se
 desarrolla en las Secciones~\ref{sec:metodo-v2-evidencia} y
