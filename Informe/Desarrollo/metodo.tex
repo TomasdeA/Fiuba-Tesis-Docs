@@ -274,24 +274,34 @@ por debajo del plano. Esta asimetría evita convertir en obstáculos pequeñas p
 al ruido. Las cotas y el valor de respaldo se documentan en el Capítulo~\ref{chap:implementacion}.
 
 La aceptación del candidato de RANSAC requiere soporte suficiente de inliers, una normal
-compatible con el eje vertical y una calidad relativa superior al mínimo. Para evitar saltos
-cuando el suelo queda parcialmente visible, se conserva un plano previo válido y se lo reutiliza si
-continúa explicando la nube actual con suficiente soporte. Esta caché temporal reduce
-intermitencias sin convertir el plano en una constante: si deja de cumplir los criterios de
-calidad, se vuelve a ejecutar la estimación robusta.
+compatible con el eje vertical y una calidad relativa superior al mínimo. El plano aceptado se
+refina mediante un ajuste por mínimos cuadrados sobre sus inliers en la nube actual. Si el
+refinamiento carece de soporte suficiente o no entrega un plano válido, se conserva la hipótesis
+inicial para evitar que el fallo de esa operación elimine por sí solo un candidato ya aceptado.
 
-La Figura~\ref{fig:impl-flujo-estimador-suelo-detallado}, reúne el procedimiento y sus ramas de
-fallo. La nube de entrada debe contener al menos diez puntos: por debajo de ese mínimo el estimador
-retorna sin clasificar y deja vacías las particiones de suelo, obstáculos y región superior. Si
-RANSAC no produce un candidato válido o falla la validación geométrica, se ejecuta la clasificación
-sin plano de suelo: no se asignan puntos a suelo, pero sí se separan obstáculos y región superior.
+Para evitar saltos cuando el suelo queda parcialmente visible, se conserva un plano previo y se
+evalúa si continúa explicando la nube actual con la tolerancia usada para clasificar suelo.
+Si reúne suficiente soporte y calidad, se refina y se vuelve a validar. Esta caché temporal reduce
+intermitencias y evita una nueva búsqueda RANSAC cuando el plano sigue siendo aceptable, sin
+mantener fijos sus coeficientes entre cuadros. Si la revalidación falla, se ejecuta la estimación
+robusta. El plano aceptado por cualquiera de las dos rutas reemplaza el almacenado.
 
-El refinamiento conserva el plano inicial si reúne menos de tres inliers o si el ajuste por
-mínimos cuadrados no entrega un plano válido. Así, un fallo de esa operación no elimina por sí
-solo una hipótesis ya aceptada. Si el plano almacenado todavía explica la observación con la
-tolerancia usada para clasificar suelo, se refina sobre la nube actual, con ese mismo respaldo,
-y se vuelve a validar, evitando la búsqueda RANSAC cuando sigue siendo aceptable. El plano
-aceptado reemplaza el almacenado. Si la revalidación falla, se ejecuta la búsqueda completa.
+La Figura~\ref{fig:metodo-flujo-estimador-suelo} reúne el procedimiento y sus ramas de fallo.
+La nube de entrada debe contener al menos diez puntos válidos. Por debajo de ese mínimo, el
+estimador retorna fallo sin clasificar y deja vacías las particiones de suelo, obstáculos y
+región superior. Si la entrada supera ese control, pero la búsqueda no obtiene un plano válido,
+el retorno también indica fallo, aunque se ejecuta la clasificación sin plano de suelo: no se
+asignan puntos a suelo, pero sí se separan obstáculos y región superior. El retorno informa si
+se obtuvo un plano aceptado, mientras que las particiones permiten determinar si
+la observación llegó a clasificarse. Los parámetros y las funciones que concretan este
+procedimiento se describen en el Capítulo~\ref{chap:implementacion}.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{__Imagenes/metodo/RANSAC/RANSAC-diagram-detailed.png}
+  \caption[Flujo de estimación del suelo]{Flujo de estimación del suelo en el perfil utilizado, con reutilización del plano anterior, búsqueda mediante RANSAC y clasificación geométrica. Los conectores E conducen a la clasificación sin plano válido.}
+  \label{fig:metodo-flujo-estimador-suelo}
+\end{figure}
 
 La Figura~\ref{fig:metodo-ground-ceiling-classification} muestra las particiones resultantes sobre
 una escena real.
