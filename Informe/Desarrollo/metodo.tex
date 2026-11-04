@@ -523,8 +523,9 @@ las naranjas son el aporte exclusivo del trazado de rayos y las rojas son destin
 Se asigna mayor magnitud a la evidencia ocupada para priorizar la conservación de una advertencia
 frente a una contradicción libre aislada. Una confianza ocupada excesiva puede prolongar
 obstáculos inexistentes, mientras que una confianza libre excesiva puede borrar detecciones
-reales. El procedimiento de calibración de ambos incrementos y del umbral de ocupación se
-describe en el Capítulo~\ref{chap:experimentos}, separado de la validación independiente.
+reales. El análisis de sensibilidad de ambos incrementos y del umbral de ocupación se
+describe en la Sección~\ref{sec:exp-log-odds-calibration}. Se distingue de la evaluación
+funcional retrospectiva de E3/E4, realizada sobre las escenas disponibles.
 
 \subsection{Actualización de grilla de ocupación}
 \label{sec:metodo-v2-ocupacion}
@@ -613,8 +614,8 @@ activo, se limita la pendiente temporal de la intensidad. Al desactivarse el can
 el contexto, la intensidad contextual pasa directamente a cero, sin una rampa de apagado.
 El corredor corporal y la conversión de TTC a intensidad utilizan las relaciones de la
 Sección~\ref{sec:mt-riesgo-contextual}, que incorporan el radio corporal, la discretización del
-mapa y la saturación en los extremos del horizonte temporal. La correspondencia entre las
-activaciones y los riesgos físicos se analiza en el Capítulo~\ref{chap:resultados}.
+mapa y la saturación en los extremos del horizonte temporal. Los ejemplos de activación y los
+límites de su interpretación física se analizan en el Capítulo~\ref{chap:resultados}.
 
 La velocidad puede obtenerse del dato publicado por la odometría o de la derivada de poses.
 Se prefiere la primera cuando ambas fuentes plausibles son consistentes y se utiliza la derivada

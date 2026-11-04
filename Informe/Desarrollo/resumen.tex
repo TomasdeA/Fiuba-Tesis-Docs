@@ -3,13 +3,13 @@ entornos desconocidos o dinámicos. Las herramientas de asistencia tradicionales
 blanco, presentan limitaciones en alcance y resolución espacial, y no advierten eficazmente
 obstáculos ubicados a la altura de la cabeza. En paralelo, disciplinas como la robótica móvil han
 consolidado un conjunto de tecnologías de percepción, mapeo y comunicación entre procesos que
-permiten a los sistemas autónomos interpretar su entorno en tiempo real, pero que rara vez se
-aplican al problema de la movilidad personal asistida.
+permiten a los sistemas autónomos interpretar su entorno en tiempo real. Su adaptación
+a la movilidad personal asistida exige considerar la representación y el canal de salida.
 
 El eje central de esta tesis es estudiar, evaluar y adaptar tecnologías existentes, entre ellas la
 percepción de profundidad por visión estéreo activa, las grillas de ocupación probabilísticas, la
 fusión de datos inerciales y el ecosistema ROS~2. El aporte consiste en seleccionar e integrar esas
-tecnologías para construir una herramienta de asistencia funcional y de bajo costo, considerando
+tecnologías en el módulo de percepción de un proyecto de asistencia de bajo costo, considerando
 las restricciones propias de un dispositivo portátil: cómputo embebido limitado y baja latencia.
 La elección del canal háptico como interfaz de salida se fundamenta en el principio de sustitución
 sensorial: el cerebro puede
@@ -34,7 +34,11 @@ Bresenham, ventana deslizante y odometría RGB-D asistida por orientación inerc
 información reciente de obstáculos que han dejado de estar dentro del campo de visión de la cámara.
 Un nodo de fusión combina esta memoria espacial con la percepción frontal instantánea de v1.
 
-La evaluación del sistema comprende error de profundidad, latencia extremo a extremo, precisión y
-\textit{recall} en detección de obstáculos, estabilidad temporal del mapa local y consumo de
-recursos. El análisis compara el desempeño en la PC de desarrollo y en Raspberry Pi~5 y examina
-los perfiles de operación y sus restricciones.
+La evaluación analiza la geometría del suelo a partir de las distancias entre los puntos observados
+y un plano ajustado a la superficie. La clasificación de suelo y obstáculos se contrasta con
+superficies etiquetadas mediante precisión y \textit{recall}. También se examinan la estabilidad
+temporal, los tiempos de procesamiento y el consumo de recursos con los perfiles de PC y Raspberry
+Pi~5. Los registros muestran la conservación y reobservación de un objeto en el mapa, así como
+desplazamientos espurios de la odometría ante objetos en movimiento y celdas que permanecen
+ocupadas después de su retiro. La evaluación comprende el procesamiento hasta la preparación de la
+salida lógica, antes de la transmisión física.

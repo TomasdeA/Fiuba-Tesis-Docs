@@ -3,12 +3,13 @@ dynamic environments. Traditional assistive tools such as the white cane have li
 spatial resolution, and fail to effectively detect obstacles at head height. Meanwhile, fields such
 as mobile robotics have consolidated a set of perception, mapping and inter-process communication
 technologies that enable autonomous systems to interpret their surroundings in real time, yet
-these technologies are seldom applied to the problem of personal assisted mobility.
+their adaptation to personal assisted mobility requires considering both the representation
+and the output channel.
 
 The main focus of this thesis is to study, evaluate, and adapt existing technologies, including
 active stereo depth sensing, probabilistic occupancy grids, inertial data fusion, and the ROS 2
 ecosystem. The contribution consists in selecting and integrating these technologies to build a
-functional, low-cost assistive device, considering the constraints of a portable system:
+perception module for a low-cost assistive project, considering the constraints of a portable system:
 limited embedded computing resources and low latency. The choice of the haptic channel as the
 output interface is grounded in the principle of sensory substitution: the brain can reorganize to
 interpret tactile stimuli as spatial information when vision is reduced or absent. On that basis,
@@ -33,7 +34,10 @@ a sliding window and RGB-D odometry assisted by inertial orientation, preserving
 information even after obstacles leave the camera's field of view. A fusion node combines this
 spatial memory with the instantaneous frontal perception of v1.
 
-The system evaluation covers depth error, end-to-end latency, obstacle detection precision and
-recall, temporal stability of the local map, and resource consumption. The analysis compares
-performance on the development PC and Raspberry Pi~5 and examines operating profiles and their
-restrictions.
+The evaluation examines ground geometry through the distances between the observed points and a
+plane fitted to the surface. Ground and obstacle classification is assessed against labeled
+surfaces using precision and recall. Temporal stability, processing times, and resource usage are
+also examined with the PC and Raspberry Pi~5 configurations. The recordings show the retention and
+reobservation of an object in the map, as well as spurious odometry displacement in the presence of
+moving objects and cells that remain occupied after an object is removed. The evaluation covers
+processing up to the preparation of the logical output, before physical transmission.

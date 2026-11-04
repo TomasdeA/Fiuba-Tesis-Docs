@@ -126,8 +126,10 @@ interrumpir la generación del comando háptico.
 \label{sec:arq-sensor}
 
 En \code{nav.launch.py} se inicia el controlador del paquete \code{realsense2\_camera}
-mediante el ejecutable \code{realsense2\_camera\_node}. Los flujos del sensor se publican
-con el prefijo \code{/camera/camera/}, que se abrevia como \code{RS/} en lo que sigue.
+mediante su ejecutable \code{realsense2\_camera\_node}.
+
+El prefijo de los tópicos del sensor es \code{/camera/camera/}, abreviado como
+\code{RS/} en lo que sigue.
 
 En esta interfaz conviene distinguir entre nombre de tópico y tipo de mensaje: por
 ejemplo, \code{RS/depth/image\_rect\_raw}, \code{RS/color/image\_raw} y
@@ -147,6 +149,14 @@ Tabla~\ref{tab:remapper} documenta los remapeos que componen las configuraciones
 
 \begin{table}[htbp]
 \centering
+\caption[Entradas locales y tópicos efectivos de los nodos]{Entradas locales de cada nodo
+y tópicos efectivos seleccionados por los archivos de lanzamiento. \code{RS/} abrevia el prefijo
+\code{/camera/camera/}. El tópico \code{/imu/data\_filtered} es la salida de
+\texttt{imu\_filter\_madgwick}, no un tópico del controlador. El tópico \code{RS/imu} es la salida
+unificada que el controlador RealSense habilita para v2 mediante
+\code{unite\_imu\_method=1}.}
+\label{tab:remapper}
+
 \small
 \begin{tabular}{p{0.25\textwidth}p{0.25\textwidth}p{0.40\textwidth}}
 \hline
@@ -163,13 +173,7 @@ Tabla~\ref{tab:remapper} documenta los remapeos que componen las configuraciones
  & \texttt{imu} & \texttt{/imu/data\_filtered} \\
 \hline
 \end{tabular}
-\caption[Entradas locales y tópicos efectivos de los nodos]{Entradas locales de cada nodo
-y tópicos efectivos seleccionados por los archivos de lanzamiento. \code{RS/} abrevia el prefijo
-\code{/camera/camera/}. El tópico \code{/imu/data\_filtered} es la salida de
-\texttt{imu\_filter\_madgwick}, no un tópico del controlador. El tópico \code{RS/imu} es la salida
-unificada que el controlador RealSense habilita para v2 mediante
-\code{unite\_imu\_method=1}.}
-\label{tab:remapper}
+
 \end{table}
 
 Los remapeos de \texttt{depth\_to\_matrix}, \texttt{imu\_filter\_madgwick} y

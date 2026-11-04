@@ -151,8 +151,7 @@ para extender el campo de detección lateral, y una cámara térmica que permite
 personas y fuentes de calor. La interfaz de salida consiste en una matriz de puntos de presión
 sobre la frente del usuario (\emph{haptic mat}), que transmite posición, movimiento y distancia
 de objetos de forma continua. A diferencia de los arreglos vibrotáctiles convencionales, este
-mecanismo de presión genera una experiencia táctil más
-rica y precisa. Una función adicional, asistida por inteligencia artificial, implementa un
+mecanismo utiliza presión sobre la frente para comunicar información espacial. Una función adicional, asistida por inteligencia artificial, implementa un
 \emph{zoom} inteligente que permite enfocar selectivamente objetos de interés en la escena y
 representarlos con mayor resolución háptica, capacidad que supera lo previsto en el prototipo
 desarrollado en esta tesis.
@@ -179,15 +178,16 @@ La clasificación es cualitativa y se limita a las capacidades descritas por cad
 considera resolución muy baja cuando el sistema entrega una única distancia o dirección, y alta
 cuando conserva una medición densa del campo observado. La memoria temporal se marca únicamente
 cuando el trabajo describe una representación persistente del entorno. Si la fuente no documenta
-esa capacidad, se marca como no satisfecha. La última fila reúne las características previstas
+esa capacidad, se indica como no documentada, sin inferir su ausencia. La última fila reúne las características previstas
 del proyecto global al integrar percepción e interfaz física. Sus criterios de adopción son
 objetivos de diseño sujetos a la validación del dispositivo completo. La resolución espacial y
 la memoria temporal corresponden al módulo desarrollado en esta tesis.
 
 \begin{table}[htbp]
 \centering
-\caption[Comparación de sistemas de asistencia]{Comparación según Dakopoulos y Bourbakis~\cite{Dakopoulos2010}, resolución y memoria. \checkmark: satisfecho, $\sim$: parcial y \texttimes: no satisfecho. «Proyecto global» representa objetivos de ambas etapas.}
+\caption[Comparación de sistemas de asistencia]{Comparación según Dakopoulos y Bourbakis~\cite{Dakopoulos2010}, resolución y memoria. \checkmark: satisfecho, $\sim$: parcial y \texttimes: no satisfecho. ND: no documentado. «Proyecto global» representa objetivos de ambas etapas.}
 \label{tab:comparacion-eta}
+
 \begin{tabularx}{\linewidth}{Xcccccc}
 \toprule
 \textbf{Sistema} & \textbf{Manos} & \textbf{Oídos} & \textbf{Vestible} & \textbf{Simple} & \textbf{Resolución} & \textbf{Memoria} \\
@@ -197,10 +197,11 @@ Texeira et al.~\cite{Santos2023}                        & \checkmark & \checkmar
 Petsiuk y Pearce~\cite{Petsiuk2019UltrasoundNavigation} & $\sim$     & \checkmark & \checkmark & \checkmark & muy baja & \texttimes \\
 Yang et al.~\cite{Yang2016}                             & \checkmark & \texttimes & \checkmark & $\sim$     & alta     & \texttimes \\
 Lee y Medioni~\cite{Lee2016RGBD}                        & \checkmark & \checkmark & $\sim$     & $\sim$     & alta     & \checkmark \\
-SuperBrain~1~\cite{SeventhSense2024SuperBrain}          & \checkmark & \checkmark & \checkmark & $\sim$     & alta     & \texttimes \\
+SuperBrain~1~\cite{SeventhSense2024SuperBrain}          & \checkmark & \checkmark & \checkmark & $\sim$     & alta     & ND \\
 Proyecto global                                         & \checkmark & \checkmark & \checkmark & \checkmark & media & \checkmark \\
 \bottomrule
 \end{tabularx}
+
 \end{table}
 
 \section{Mapeo local y evitación de obstáculos en robótica móvil}
@@ -281,6 +282,7 @@ las alternativas relevantes y el papel de cada fuente.
 \centering
 \caption[Alternativas de odometría para el mapa local]{Alternativas consideradas para estimar el movimiento del mapa local y configuración adoptada con \texttt{rtabmap\_odom}.}
 \label{tab:comparacion-odom}
+
 \begin{tabularx}{\linewidth}{lXXX}
 \toprule
 \textbf{Modo} & \textbf{Fuente} & \textbf{Implementación} & \textbf{Compromisos} \\
@@ -290,6 +292,7 @@ Registro geométrico   & Nube de profundidad      & \texttt{icp\_odometry} de RT
 Odometría RGB-D adoptada & Imagen RGB, profundidad y orientación IMU & \texttt{rgbd\_odometry} de \texttt{rtabmap\_odom} \cite{Labbe2019RTAB} & Usa características y profundidad métrica y puede degradarse ante texturas pobres o movimientos rápidos \\[4pt]
 \bottomrule
 \end{tabularx}
+
 \end{table}
 
 \section{Limitaciones identificadas y aporte de la tesis}
@@ -324,9 +327,10 @@ A partir de los trabajos revisados se identifican cuatro limitaciones relevantes
     marcha, la información debe actualizarse con suficiente rapidez para representar el obstáculo
     antes de que el usuario alcance su posición. Por ello, el retardo debe analizarse en relación
     con la velocidad de desplazamiento, la distancia de detección y el tiempo disponible para
-    reaccionar, no solo con la frecuencia nominal de un nodo. Esta tesis incluye la latencia extremo
-    a extremo entre las métricas del Capítulo~\ref{chap:experimentos}. El umbral de aceptación
-    se fija antes de interpretar los resultados.
+    reaccionar, no solo con la frecuencia nominal de un nodo. Esta tesis caracteriza los tiempos
+    entre extremos instrumentados y la edad respecto del sello del controlador, según el
+    Capítulo~\ref{chap:experimentos}. Los controles temporales son criterios de ingeniería y no
+    umbrales de seguridad perceptual validados con usuarios.
 \end{enumerate}
 
 Estas limitaciones orientan el trabajo hacia una percepción local con salida compacta y memoria

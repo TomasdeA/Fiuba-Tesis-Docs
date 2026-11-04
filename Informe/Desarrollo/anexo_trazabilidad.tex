@@ -5,16 +5,22 @@ Capítulos~\ref{chap:arquitectura}, \ref{chap:metodo} y~\ref{chap:implementacion
 identificar qué información consume, qué información publica y dónde se implementa.
 
 Las Tablas~\ref{tab:anexo-trazabilidad-adquisicion}, \ref{tab:anexo-trazabilidad-mapeo} y
-\ref{tab:anexo-trazabilidad-salida} corresponden a la configuración v2 completa del sistema:
-\code{pipeline\_mode:=filtered}, \code{use\_perception:=true}, \code{use\_local\_mapper:=true},
-\code{odom\_source:=rtabmap\_odom} y \code{use\_spatial\_awareness:=true}. La odometría proviene
-del nodo \texttt{rgbd\_odometry}, del paquete \texttt{rtabmap\_odom}, cuya salida se remapea
-a \texttt{nav\_odom}.
+\ref{tab:anexo-trazabilidad-salida} corresponden a la configuración v2 completa del sistema.
+La ruta filtrada se selecciona con \code{pipeline\_mode:=filtered}. La percepción, el mapa
+local y el contexto se activan mediante \code{use\_perception:=true},
+\code{use\_local\_mapper:=true} y \code{use\_spatial\_awareness:=true}, respectivamente.
+
+La fuente de odometría se selecciona con \code{odom\_source:=rtabmap\_odom}.
+El nodo utilizado es \texttt{rgbd\_odometry} del paquete \texttt{rtabmap\_odom}, y su
+salida se remapea a \texttt{nav\_odom}.
 
 Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{debug:=true}, desactivado por defecto. La salida \texttt{ground\_evidence} se habilita mediante \code{publish\_local\_mapper\_interface}, que el lanzamiento integrado activa con \code{use\_local\_mapper:=true}. Los marcadores de \texttt{spatial\_awareness} dependen de \code{publish\_debug\_markers}, activado en su YAML. El puente UART y el visualizador se habilitan mediante \code{use\_hw} y \code{use\_viz}, respectivamente. El control de apertura del visualizador se habilita con \code{aperture\_control\_enabled}, verdadero por defecto.
 
 \begin{table}[p]
     \centering
+\caption[Trazabilidad de adquisición, prefiltrado IMU y percepción]{Trazabilidad de adquisición, prefiltrado IMU y percepción geométrica.}
+    \label{tab:anexo-trazabilidad-adquisicion}
+
     \scriptsize
     \setlength{\extrarowheight}{2pt}
     \begin{tabularx}{\textwidth}{L{2.8cm}L{2.2cm}XX}
@@ -30,12 +36,14 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{depth\_obstacle\_filter} & \texttt{depth\_obstacle\_filter} & /camera/camera/depth/image\_rect\_raw, /camera/camera/depth/camera\_info, /camera/camera/accel/sample & /depth\_obstacle\_filter/obstacle\_cloud, /depth\_obstacle\_filter/ground\_evidence, /depth\_obstacle\_filter/camera\_height, TF gravity\_aligned\_frame $\to$ camera\_depth\_optical\_frame, /depth\_obstacle\_filter/debug/* (opcional) \\
         \hline
     \end{tabularx}
-    \caption[Trazabilidad de adquisición, prefiltrado IMU y percepción]{Trazabilidad de adquisición, prefiltrado IMU y percepción geométrica.}
-    \label{tab:anexo-trazabilidad-adquisicion}
+
 \end{table}
 
 \begin{table}[p]
     \centering
+\caption[Trazabilidad de mapeo, codificación y conciencia espacial]{Trazabilidad de mapeo local, codificación de grilla y conciencia espacial.}
+    \label{tab:anexo-trazabilidad-mapeo}
+
     \scriptsize
     \setlength{\extrarowheight}{2pt}
     \begin{tabularx}{\textwidth}{L{2.8cm}L{2.2cm}XX}
@@ -49,12 +57,14 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{spatial\_awareness} & \texttt{spatial\_awareness} & /local\_mapper/occupancy\_grid, nav\_odom, /perception/depth\_grid/aperture\_state\_deg & /spatial\_awareness/collision\_risk, /spatial\_awareness/debug/markers (opcional) \\
         \hline
     \end{tabularx}
-    \caption[Trazabilidad de mapeo, codificación y conciencia espacial]{Trazabilidad de mapeo local, codificación de grilla y conciencia espacial.}
-    \label{tab:anexo-trazabilidad-mapeo}
+
 \end{table}
 
 \begin{table}[p]
     \centering
+\caption[Trazabilidad de fusión, salida, visualización y orquestación]{Trazabilidad de fusión háptica, salida, visualización y orquestación.}
+    \label{tab:anexo-trazabilidad-salida}
+
     \scriptsize
     \setlength{\extrarowheight}{2pt}
     \begin{tabularx}{\textwidth}{L{2.8cm}L{2.2cm}XX}
@@ -70,14 +80,16 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \texttt{nav\_bringup} (\emph{launch}) & \texttt{nav\_bringup} & argumentos de ejecución y configuración general & orquestación del sistema completo \\
         \hline
     \end{tabularx}
-    \caption[Trazabilidad de fusión, salida, visualización y orquestación]{Trazabilidad de fusión háptica, salida, visualización y orquestación.}
-    \label{tab:anexo-trazabilidad-salida}
+
 \end{table}
 
 La Tabla~\ref{tab:anexo-trazabilidad-fuentes} vincula cada nodo con su archivo fuente principal o, para los paquetes externos, con los archivos que definen su integración. Las rutas son relativas a \path{develop/nav_mapper/src/}.
 
 \begin{table}[p]
     \centering
+\caption[Trazabilidad de nodos y archivos fuente o de integración]{Trazabilidad de nodos y archivos fuente o de integración.}
+    \label{tab:anexo-trazabilidad-fuentes}
+
     \scriptsize
     \setlength{\extrarowheight}{2pt}
     \begin{tabularx}{\textwidth}{L{3.2cm}X}
@@ -107,8 +119,7 @@ La Tabla~\ref{tab:anexo-trazabilidad-fuentes} vincula cada nodo con su archivo f
         \texttt{nav\_bringup} (\emph{launch}) & \path{nav_bringup/launch/nav.launch.py} \\
         \hline
     \end{tabularx}
-    \caption[Trazabilidad de nodos y archivos fuente o de integración]{Trazabilidad de nodos y archivos fuente o de integración.}
-    \label{tab:anexo-trazabilidad-fuentes}
+
 \end{table}
 
 % Nota: en la configuración v2 documentada, la odometría proviene exclusivamente de

@@ -72,7 +72,7 @@ semejanza de triángulos en el sistema estereoscópico se obtiene:
 \end{equation}
 Aquí, $Z$ es la profundidad del punto respecto del sistema estéreo, $B$ es la separación
 entre los centros ópticos de las cámaras y $f$ es la distancia focal expresada en píxeles
-\cite{Hartley2004,Scharstein2002}. La ecuación~\ref{eq:stereo-depth} muestra que el error de
+\cite{Hartley2004,Scharstein2002}. La Ecuación~\ref{eq:stereo-depth} muestra que el error de
 profundidad crece al disminuir la disparidad, por lo que las mediciones lejanas son más
 sensibles al ruido y a errores de correspondencia.
 
@@ -142,7 +142,7 @@ mediante:
   \end{pmatrix}.
   \label{eq:pinhole}
 \end{equation}
-En la ecuación~\ref{eq:pinhole}, $f_x$ y $f_y$ son las distancias focales en píxeles,
+En la Ecuación~\ref{eq:pinhole}, $f_x$ y $f_y$ son las distancias focales en píxeles,
 mientras que $(c_x,c_y)$ es el centro de proyección. La operación inversa, necesaria para
 reconstruir una nube 3D a partir de una imagen de profundidad, queda:
 \begin{equation}
@@ -177,11 +177,11 @@ El problema no es solamente la ausencia de datos. Si el algoritmo de corresponde
 encuentra textura confiable o detecta saturación, el resultado esperable es una medición
 inválida. Sin embargo, también puede ocurrir una correspondencia falsa pero internamente
 consistente. Un reflejo sobre el piso puede aparecer en ambas cámaras IR con posiciones
-compatibles con cierta disparidad $d$. Al aplicar la ecuación~\ref{eq:stereo-depth}, el
+compatibles con cierta disparidad $d$. Al aplicar la Ecuación~\ref{eq:stereo-depth}, el
 sistema interpreta esa disparidad como una profundidad real, aunque el patrón observado
 corresponda a una reflexión, a una imagen virtual o a luz parásita.
 
-Al retroproyectar mediante la ecuación~\ref{eq:pinhole-inv}, esa medición se convierte en un
+Al retroproyectar mediante la Ecuación~\ref{eq:pinhole-inv}, esa medición se convierte en un
 punto 3D que no pertenece a un obstáculo físico. Para una interfaz háptica, este fenómeno
 tiende a manifestarse como falso positivo si la agregación por celda conserva una lectura
 cercana aislada. La mitigación requiere tratar estas lecturas como una limitación física del
@@ -309,7 +309,7 @@ entera uniforme:
   y_r^{(j)} = \left\lfloor \frac{j\,H}{R} \right\rfloor,\quad j=0,\ldots,R.
   \label{eq:roi-edges}
 \end{equation}
-La ecuación~\ref{eq:roi-edges} distribuye el error de cuantización entre celdas, de modo que
+La Ecuación~\ref{eq:roi-edges} distribuye el error de cuantización entre celdas, de modo que
 regiones adyacentes difieran a lo sumo en un píxel \cite{gonzalez2018digital}.
 
 Para cada ROI$(r,c)$, donde $r$ es el índice de fila y $c$ el índice de columna,
@@ -326,8 +326,7 @@ se acumulan:
 \end{equation}
 Junto con el máximo $z^{\max}_{r,c}$, estas estadísticas describen distintos aspectos de una
 región: el mínimo conserva la superficie medida más cercana, la media resume el conjunto de
-lecturas válidas y el máximo conserva la más lejana
-\cite{hornung2013octomap}.
+lecturas válidas y el máximo conserva la más lejana.
 
 Por ejemplo, para las profundidades $[1{,}20;0;1{,}35;1{,}10]$ m de una celda, el cero se
 descarta como medición inválida y se obtiene $N=3$, $z^{\min}=1{,}10$ m,
@@ -368,9 +367,9 @@ correspondiente según $\beta$. La distancia usada para codificar proximidad es 
   d = \sqrt{x^2+z^2}.
   \label{eq:radial-distance}
 \end{equation}
-La ecuación~\ref{eq:radial-distance} evita subestimar obstáculos laterales: usar solo $z$
-puede hacer que dos obstáculos con distinta separación lateral parezcan equivalentes si
-comparten la misma componente frontal.
+La Ecuación~\ref{eq:radial-distance} evita subestimar la distancia horizontal a obstáculos
+laterales: usar solo $z$ puede hacer que dos obstáculos con distinta separación lateral parezcan
+equivalentes si comparten la misma componente frontal.
 
 Para mantener fija la interfaz aunque cambie la apertura activa, puede acumularse primero en una
 grilla angular intermedia más fina y reducir después el intervalo seleccionado a las columnas de
@@ -405,7 +404,7 @@ saturación en los extremos del rango útil:
   \end{cases}
   \label{eq:intensity-mapping}
 \end{equation}
-En la ecuación~\ref{eq:intensity-mapping}, $z_{\min}$ y $z_{\max}$ delimitan exclusivamente
+En la Ecuación~\ref{eq:intensity-mapping}, $z_{\min}$ y $z_{\max}$ delimitan exclusivamente
 el rango de conversión, mientras que $I_{\max}$ es la intensidad máxima e $I_i$ es la intensidad lógica
 asociada a la celda $i$. El rango aceptado por el sensor puede ser mayor que el rango que produce
 estimulación: una medición puede ser válida y, sin embargo, quedar suficientemente lejos para
@@ -456,7 +455,7 @@ $L_{\text{trama}}$ y tasa de símbolos $B$, expresada en baudios:
   t_{\text{tx}} = \frac{10\cdot L_{\text{trama}}}{B}.
   \label{eq:uart-time}
 \end{equation}
-La ecuación~\ref{eq:uart-time} permite verificar que la transmisión no comprometa el período
+La Ecuación~\ref{eq:uart-time} permite verificar que la transmisión no comprometa el período
 del lazo háptico.
 
 Existen dos enfoques de codificación. En ASCII, los valores se representan como caracteres
@@ -487,7 +486,7 @@ de la señal del acelerómetro.
 La orientación de la cámara puede describirse mediante ángulos de Euler: \emph{roll} ($\phi$),
 \emph{pitch} ($\theta$) y \emph{yaw} ($\psi$). En la convención óptica de la D435i, $x$
 apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En esa convención, roll
-corresponde a la rotación alrededor de $z$, pitch alrededor de $x$ e yaw alrededor de $y$,
+corresponde a la rotación alrededor de $z$, pitch alrededor de $x$ y yaw alrededor de $y$,
 como se muestra en la Figura~\ref{fig:euler-angles}.
 
 \begin{figure}[ht]
@@ -611,7 +610,7 @@ $\mathbf{g}_c=-\mathbf{a}$, porque el acelerómetro en reposo mide fuerza espec�
   \theta = \operatorname{atan2}\!\left(-a_z,\sqrt{a_x^2+a_y^2}\right).
   \label{eq:accel-roll-pitch}
 \end{equation}
-La ecuación~\ref{eq:accel-roll-pitch} no estima yaw, ya que la gravedad no contiene
+La Ecuación~\ref{eq:accel-roll-pitch} no estima yaw, ya que la gravedad no contiene
 información sobre rotación alrededor de la vertical. Estas expresiones permiten interpretar
 la medición, pero la implementación no calcula ambos ángulos para encadenar sus rotaciones.
 Para construir el marco alineado a
@@ -684,7 +683,7 @@ con signo de un punto $\mathbf{q}$ al plano es:
   \delta(\mathbf{q}) = \mathbf{n}\cdot\mathbf{q}+d.
   \label{eq:point-plane-dist}
 \end{equation}
-La ecuación~\ref{eq:point-plane-dist} permite clasificar puntos según su separación respecto
+La Ecuación~\ref{eq:point-plane-dist} permite clasificar puntos según su separación respecto
 del plano estimado.
 
 \subsubsection{Estimación adaptativa de ruido}
@@ -840,7 +839,7 @@ velocidad angular alrededor de ese eje puede expresarse como
   \psi(t) = \psi(t-\Delta t) + \omega_y(t)\,\Delta t.
   \label{eq:heading-integration}
 \end{equation}
-La ecuación~\ref{eq:heading-integration} permite observar que un sesgo constante del giróscopo
+La Ecuación~\ref{eq:heading-integration} permite observar que un sesgo constante del giróscopo
 produce un error angular acumulativo \cite{Woodman2007}. La corrección gravitatoria limita este
 efecto en roll y pitch, pero no proporciona una referencia absoluta para el yaw, porque una
 rotación alrededor de la vertical no modifica la dirección de la gravedad medida por el
@@ -920,9 +919,10 @@ Las asociaciones incorrectas deben rechazarse como valores atípicos. La falta d
 oclusiones y el desenfoque por movimiento pueden reducir o interrumpir el seguimiento.
 
 El marco \texttt{odom} no representa un sistema global absoluto. Es un marco local continuo, con
-origen definido al inicio de la ejecución y con deriva acumulada a largo plazo. Esta propiedad es
-suficiente para un mapa local de corto alcance, porque la coherencia requerida abarca segundos y
-metros recientes, no un mapa permanente de todo lo recorrido previamente.
+origen definido al inicio de la ejecución y con deriva acumulada a largo plazo. Esta propiedad
+permite acumular observaciones en un mapa local de corto alcance, siempre que el error de pose sea
+compatible con la resolución y el horizonte de memoria utilizados. La continuidad del marco no
+garantiza esa exactitud, como se examina en el Capítulo~\ref{chap:resultados}.
 
 \subsubsection{Marcos de referencia y convención REP-103}
 
@@ -1012,7 +1012,7 @@ normalizaciones. Para expresarla como sumas se usa la escala de
   - l_0.
   \label{eq:log-odds-update}
 \end{equation}
-La ecuación~\ref{eq:log-odds-update} convierte la actualización bayesiana recursiva en una
+La Ecuación~\ref{eq:log-odds-update} convierte la actualización bayesiana recursiva en una
 suma
 \cite{Thrun2005}. Las celdas impactadas por obstáculos reciben un incremento positivo
 $l_{\text{occ}}$, mientras que las celdas atravesadas por rayos libres reciben un incremento
@@ -1040,8 +1040,10 @@ La probabilidad puede recuperarse como:
 Esta forma permite publicar la grilla en \texttt{nav\_msgs/OccupancyGrid}. La resolución, la
 extensión de la ventana, los incrementos y los límites de saturación son decisiones del método:
 determinan respectivamente detalle espacial, memoria disponible, confianza asignada a cada
-observación y cantidad máxima de evidencia acumulable. Los valores adoptados y su calibración se
+observación y cantidad máxima de evidencia acumulable. Los criterios de actualización se
 presentan en las Secciones~\ref{sec:metodo-v2-evidencia} y~\ref{sec:metodo-v2-ocupacion}.
+Los valores operativos se reúnen en la Tabla~\ref{tab:impl-mapper-params} y su sensibilidad
+se examina en la Sección~\ref{sec:resultados-log-odds-calibration}.
 
 El valor de log-odds es la representación interna del mapeador. Una celda jamás observada debe
 distinguirse de otra observada cuya evidencia se encuentra equilibrada: ambas pueden tener
@@ -1071,7 +1073,7 @@ espacio libre.
   \includegraphics[width=0.78\textwidth]{__Graficos/marco_teorico/ejemplo_log_odds/salida/ejemplo_log_odds.png}
   \caption[Evolución del log-odds y valor de ocupación publicado]{Evolución del log-odds de una celda inicialmente desconocida y conversión de cada
   estado al valor publicado en \texttt{OccupancyGrid.data[i]}, utilizando la configuración
-  inicial previa a la calibración.}
+  de incrementos $p_{\mathrm{occ}}=0{,}9$ y $p_{\mathrm{free}}=0{,}3$.}
   \label{fig:mt-ejemplo-log-odds}
 \end{figure}
 
@@ -1181,7 +1183,7 @@ donde $d$ es la separación entre el contorno corporal y el obstáculo, mientras
 componente de velocidad dirigida hacia él.
 El modelo supone un obstáculo estacionario y una velocidad del usuario constante durante el
 horizonte analizado, por lo que no predice el movimiento independiente de otros objetos.
-La ecuación~\ref{eq:ttc} prioriza urgencia dinámica, no solo proximidad geométrica. La
+La Ecuación~\ref{eq:ttc} prioriza urgencia dinámica, no solo proximidad geométrica. La
 intensidad asociada puede escalarse linealmente entre un tiempo mínimo y un horizonte máximo:
 \begin{equation}
   I_{\text{riesgo}} =
@@ -1194,7 +1196,8 @@ intensidad asociada puede escalarse linealmente entre un tiempo mínimo y un hor
 \end{equation}
 Los límites temporales, las regiones semánticas, la histéresis, la vigencia de los datos y la
 selección de una fuente de velocidad son decisiones del método que deben explicitarse, porque el
-TTC depende linealmente de la velocidad elegida. Estas decisiones se detallan en la
+TTC depende de la componente de cierre de la velocidad elegida. Para distancia fija y
+cierre positivo, es inversamente proporcional a esa componente. Estas decisiones se detallan en la
 Sección~\ref{sec:metodo-v2-riesgo}.
 
 La Figura~\ref{fig:mt-riesgo-ttc} reúne estas relaciones en una vista superior. El vector
@@ -1218,10 +1221,11 @@ Sección~\ref{sec:metodo-v2-fusion}.
 \subsection{Métricas de evaluación para percepción y mapeo}
 \label{sec:mt-metrics}
 
-Una evaluación de clasificación compara cada predicción con una referencia. Un verdadero
-positivo ($TP$) es una ocupación detectada que existe en la referencia. Un falso positivo ($FP$)
-es una ocupación inexistente. Un falso negativo ($FN$) es una ocupación real omitida. A partir de
-estos conteos:
+Una evaluación de clasificación compara cada predicción con una referencia para una unidad
+de análisis definida, como un punto, una región o una celda. Un verdadero positivo ($TP$)
+es una unidad positiva clasificada correctamente. Un falso positivo ($FP$) es una unidad
+negativa clasificada como positiva. Un falso negativo ($FN$) es una unidad positiva omitida.
+A partir de estos conteos:
 \begin{equation}
   \mathrm{precision}=\frac{TP}{TP+FP},\qquad
   \mathrm{recall}=\frac{TP}{TP+FN},\qquad
@@ -1229,8 +1233,10 @@ estos conteos:
   {\mathrm{precision}+\mathrm{recall}}.
   \label{eq:classification-metrics}
 \end{equation}
-La precisión cuantifica qué proporción de las detecciones fue correcta. El \emph{recall} indica qué
-proporción de los obstáculos existentes fue detectada. El índice $F_1$ resume ambas magnitudes. La
+La precisión cuantifica qué proporción de las unidades clasificadas como positivas fue
+correcta. El \emph{recall} indica qué proporción de las unidades positivas de referencia
+fue recuperada. El índice $F_1$ resume ambas magnitudes. Su interpretación depende de la
+unidad elegida: una tasa por punto no equivale a una tasa de detección de objetos completos. La
 latencia extremo a extremo, la tasa de publicación, la estabilidad temporal y el consumo de
 recursos también requieren extremos, ventanas y condiciones explícitas. Su selección por versión,
 las referencias y los procedimientos concretos se establecen en el

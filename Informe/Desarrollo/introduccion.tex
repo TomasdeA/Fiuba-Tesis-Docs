@@ -46,6 +46,8 @@ utilizado para el despliegue embebido del módulo de percepción.
 El trabajo comenzó en la PC de desarrollo y el traslado a la plataforma embebida se abordó por
 versiones durante ese mismo proceso, según la estrategia del Capítulo~\ref{chap:metodo}.
 Los antecedentes que orientan estas decisiones se comparan en el Capítulo~\ref{chap:estado-arte}.
+La Figura~\ref{fig:intro-arquitectura-general} sitúa el módulo de percepción dentro del
+proyecto global y distingue su salida compacta de la interfaz corporal de la segunda etapa.
 
 \end{samepage}
 
@@ -85,7 +87,8 @@ particular:
         requieren.
   \item \textbf{Desempeño temporal:} el módulo debe producir información con un retardo y una
         tasa de actualización compatibles con su uso previsto durante la marcha. La evaluación
-        abarca desde la adquisición de la imagen hasta la publicación de la salida lógica.
+        distingue el tiempo de procesamiento instrumentado y la edad de la salida lógica
+        respecto del sello del controlador de cámara.
   \item \textbf{Continuidad de la percepción:} la salida debe evitar variaciones espurias y
         pérdidas intermitentes de obstáculos. En la versión con mapeo local se evalúa además el
         compromiso entre conservar observaciones relevantes y eliminar ocupaciones que hayan
@@ -146,7 +149,7 @@ El desarrollo del módulo se organiza en tres niveles incrementales:
         odométrico y odometría RGB-D asistida por orientación inercial.
 \end{itemize}
 
-La calibración de parámetros y las pruebas de costo, detección y continuidad de cada versión
+La selección de parámetros y las pruebas de costo, clasificación y continuidad de cada versión
 se describen en el Capítulo~\ref{chap:experimentos}.
 
 \section{Contribuciones}
@@ -161,10 +164,12 @@ Los principales aportes técnicos de esta tesis son:
         de activaciones producidas por piso y techo sobre cómputo embebido.
   \item una representación compacta que separa la percepción métrica frontal del riesgo contextual
         y permite verificar ambas señales sin depender de la interfaz háptica física.
-  \item un esquema de memoria local y fusión que permite estudiar la continuidad de la advertencia cuando un
-        obstáculo previamente observado sale del campo de visión.
-  \item un protocolo experimental reproducible para caracterizar error, detección, latencia,
-        estabilidad temporal y consumo de recursos.
+  \item un esquema de memoria local y fusión que permite estudiar la continuidad de la advertencia
+        cuando un obstáculo previamente observado sale del campo de visión.
+  \item un protocolo experimental reproducible para evaluar cuánto se apartan los puntos del
+        suelo de un plano ajustado, la clasificación de suelo y obstáculos, los tiempos de
+        procesamiento, la estabilidad temporal y el consumo de recursos.
+
 \end{itemize}
 
 \section{Alcance}
@@ -183,7 +188,8 @@ El alcance de esta tesis comprende:
         y consumo de recursos.
 \end{itemize}
 
-La frontera de la implementación se ubica en la transmisión UART. Quedan \emph{fuera} del alcance
+El alcance comprende la generación de la salida lógica y la preparación de su trama serial,
+hasta antes de la transmisión física. Quedan \emph{fuera} del alcance
 el diseño y la implementación de la interfaz háptica física (microcontrolador receptor, electrónica
 de potencia, actuadores y soporte corporal), así como su caracterización y la validación con
 usuarios finales. La portabilidad del dispositivo completo depende además de la alimentación y del
