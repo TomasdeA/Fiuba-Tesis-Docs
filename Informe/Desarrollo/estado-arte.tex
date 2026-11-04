@@ -118,18 +118,18 @@ dispersas, nubes de puntos densas y la extracción del plano de suelo para reduc
 esa estimación de pose construye un mapa incremental del entorno y planifica trayectorias seguras
 hacia un destino, transmitiendo la dirección al usuario a través del chaleco. El sistema fue
 validado con sujetos ciegos reales en entornos interiores no conocidos previamente y corre a
-aproximadamente 30\,Hz sobre una laptop. La contribución central es demostrar que la combinación de
-RGB-D, IMU y grilla de ocupación resulta viable para asistencia portátil a ciegos en tiempo real.
-Su limitación más evidente es la dependencia de hardware de cómputo no embebido (una laptop
-estándar). El sistema no requiere manipulación manual durante la operación, pero el carácter
-vestible se considera parcialmente satisfecho porque el conjunto depende de esa computadora
-convencional.
+aproximadamente 30\,Hz sobre una computadora portátil. La contribución central es demostrar que la
+combinación de RGB-D, IMU y grilla de ocupación resulta viable para asistencia portátil a ciegos en
+tiempo real. Su limitación más evidente es la dependencia de \textit{hardware} de cómputo no
+embebido (una computadora portátil estándar). El sistema no requiere manipulación manual durante la
+operación, pero el carácter vestible se considera parcialmente satisfecho porque el conjunto
+depende de esa computadora convencional.
 
 Zhang et al.\ \cite{Zhang2021DVIO} avanzan sobre esta línea incorporando una IMU externa de mayor
 precisión (VN-100) y un algoritmo de odometría visual-inercial potenciado por profundidad
 denominado DVIO (\emph{Depth-enhanced Visual-Inertial Odometry}). DVIO integra la extracción del
 plano de suelo con características visuales y mediciones inerciales en un marco de optimización de
-grafos para estimar la pose 6-DOF a 18\,Hz sobre hardware embebido compacto. El sistema opera sobre
+grafos para estimar la pose 6-DOF a 18\,Hz sobre \textit{hardware} embebido compacto. El sistema opera sobre
 una plataforma robótica de acompañamiento (\emph{Robotic Navigation Aid}) y tiene como objetivo
 localizar la plataforma en un plano arquitectónico del edificio para guiar al usuario hacia un
 destino. Este trabajo muestra que la fusión profunda de datos de profundidad e inercia en un marco
@@ -225,7 +225,7 @@ mapa completo del entorno.
 
 La representación canónica para este tipo de mapas es la grilla de ocupación probabilística,
 introducida por Elfes \cite{Elfes1989} y formalizada en el marco bayesiano por Thrun, Burgard y Fox
-\cite{Thrun2005}. La formulación en escala de log-odds permite actualizar la probabilidad de
+\cite{Thrun2005}. La formulación en escala de \textit{log-odds} permite actualizar la probabilidad de
 ocupación de cada celda con costo computacional constante y acumular historial de observaciones, lo
 cual actúa como filtro de baja frecuencia sobre el ruido del sensor. El trazado de rayos mediante
 el algoritmo de Bresenham \cite{Bresenham1965} complementa la actualización al marcar
@@ -244,7 +244,7 @@ obstáculos y filtrado temporal.
 \label{subsec:ea-2d}
 
 El mapa local desarrollado en esta tesis adopta los principios de la grilla de ocupación
-probabilística en escala de log-odds y utiliza una proyección 2D de la nube de puntos sobre el
+probabilística en escala de \textit{log-odds} y utiliza una proyección 2D de la nube de puntos sobre el
 plano horizontal. La discriminación de obstáculos relevantes se resuelve antes de la proyección,
 mediante alineación gravitacional y filtrado por bandas de altura, conservando en la grilla
 únicamente la ocupación plana necesaria para la navegación local. De este modo se mantiene una
@@ -254,7 +254,7 @@ baja resolución utilizada por el sistema.
 La alineación gravitacional descrita se basa en la estimación instantánea del vector de gravedad a
 partir del acelerómetro \cite{Woodman2007}, y es conceptualmente distinta de la odometría
 visual-inercial \cite{Forster2017, Mourikis2007, Qin2018}: no integra velocidades ni construye una
-trayectoria, sino que estima roll y pitch instantáneos a partir de la componente estática de la
+trayectoria, sino que estima \textit{roll} y \textit{pitch} instantáneos a partir de la componente estática de la
 aceleración.
 
 \subsection{Estimación del movimiento egocéntrico}
@@ -315,7 +315,7 @@ A partir de los trabajos revisados se identifican cuatro limitaciones relevantes
     permite conservar esa observación, aunque no reconstruye zonas nunca observadas ni resuelve
     por sí sola las oclusiones en profundidad.
 
-    \item \textbf{Costo y accesibilidad del hardware:} las plataformas de los antecedentes
+    \item \textbf{Costo y accesibilidad del \textit{hardware}:} las plataformas de los antecedentes
     difieren de un dispositivo corporal basado en Raspberry Pi~5. Sus prestaciones no pueden
     trasladarse directamente al prototipo. El costo computacional de la configuración adoptada
     se analiza en el Capítulo~\ref{chap:resultados}.

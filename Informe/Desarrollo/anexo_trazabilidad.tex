@@ -14,7 +14,7 @@ La fuente de odometría se selecciona con \code{odom\_source:=rtabmap\_odom}.
 El nodo utilizado es \texttt{rgbd\_odometry} del paquete \texttt{rtabmap\_odom}, y su
 salida se remapea a \texttt{nav\_odom}.
 
-Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{debug:=true}, desactivado por defecto. La salida \texttt{ground\_evidence} se habilita mediante \code{publish\_local\_mapper\_interface}, que el lanzamiento integrado activa con \code{use\_local\_mapper:=true}. Los marcadores de \texttt{spatial\_awareness} dependen de \code{publish\_debug\_markers}, activado en su YAML. El puente UART y el visualizador se habilitan mediante \code{use\_hw} y \code{use\_viz}, respectivamente. El control de apertura del visualizador se habilita con \code{aperture\_control\_enabled}, verdadero por defecto.
+Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{debug:=true}, desactivado por defecto. La salida \texttt{ground\_evidence} se habilita mediante \code{publish\_local\_mapper\_interface}, que el lanzamiento integrado activa con \code{use\_local\_mapper:=true}. Los marcadores de \texttt{spatial\_awareness} dependen de \code{publish\_debug\_markers}, activado en su YAML. El puente UART y el visualizador se habilitan mediante \code{use\_hw} y \code{use\_viz}, respectivamente. El control de apertura del visualizador se habilita con \code{aperture\_control\_enabled}, \texttt{true} por defecto.
 
 \begin{table}[p]
     \centering
@@ -27,7 +27,7 @@ Las salidas de depuración de \texttt{depth\_obstacle\_filter} requieren \code{d
         \hline
         \textbf{Nodo} & \textbf{Paquete} & \textbf{In} & \textbf{Out} \\
         \hline
-        \texttt{camera} (\texttt{realsense2\_camera\_node}) & \texttt{realsense2\_camera} & hardware & /camera/camera/imu (unificada para v2), /camera/camera/accel/sample, /camera/camera/color/image\_raw, /camera/camera/color/camera\_info, /camera/camera/aligned\_depth\_to\_color/image\_raw, /camera/camera/depth/image\_rect\_raw, /camera/camera/depth/camera\_info, TF estáticas internas del sensor \\
+        \texttt{camera} (\texttt{realsense2\_camera\_node}) & \texttt{realsense2\_camera} & \textit{hardware} & /camera/camera/imu (unificada para v2), /camera/camera/accel/sample, /camera/camera/color/image\_raw, /camera/camera/color/camera\_info, /camera/camera/aligned\_depth\_to\_color/image\_raw, /camera/camera/depth/image\_rect\_raw, /camera/camera/depth/camera\_info, TF estáticas internas del sensor \\
         \addlinespace
         \texttt{imu\_filter\_madgwick} & \texttt{imu\_filter\_madgwick} & /camera/camera/imu & /imu/data\_filtered \\
         \addlinespace

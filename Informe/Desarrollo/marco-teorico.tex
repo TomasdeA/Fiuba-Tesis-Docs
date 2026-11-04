@@ -220,15 +220,16 @@ significado de cada campo dependa de acuerdos implícitos entre productor y cons
 El código de un nodo no accede directamente a DDS. Los nodos escritos en C++ o Python utilizan las
 bibliotecas cliente \texttt{rclcpp} o \texttt{rclpy}. Estas se apoyan en la biblioteca común
 \texttt{rcl}, que delega la comunicación en la interfaz \texttt{RMW} (\emph{ROS Middleware}). Una
-implementación de RMW adapta esa interfaz al middleware elegido. En este sistema,
-\texttt{rmw\_cyclonedds\_cpp} realiza esa adaptación para Cyclone DDS \cite{ROS2RMW}.
+implementación de RMW adapta esa interfaz a la capa de comunicación (\textit{middleware}) elegida.
+En este sistema, \texttt{rmw\_cyclonedds\_cpp} realiza esa adaptación para Cyclone DDS
+\cite{ROS2RMW}.
 
 DDS se ocupa del descubrimiento de participantes, la serialización y el transporte de los datos.
 El descubrimiento distribuido permite que los nodos se encuentren sin un servidor maestro
 central. El identificador de dominio, \texttt{ROS\_DOMAIN\_ID}, limita qué participantes pueden
 descubrirse entre sí. De esta forma, el procesamiento puede ejecutarse en la Raspberry Pi~5 y la
 visualización en otra computadora, siempre que exista conectividad y ambas pertenezcan al mismo
-dominio. La Figura~\ref{fig:mt-capas-ros2} resume las capas de software que intervienen desde la
+dominio. La Figura~\ref{fig:mt-capas-ros2} resume las capas de \textit{software} que intervienen desde la
 aplicación hasta el sistema operativo.
 
 \begin{figure}[htbp]
@@ -273,7 +274,7 @@ una comparación experimental esto mantiene constantes las mediciones de entrada
 variaciones debidas al movimiento del usuario, la posición de los obstáculos o la iluminación.
 
 Aunque se reproduzca la misma entrada, la planificación del sistema operativo, la espera en colas
-y el tiempo de los callbacks pueden variar entre corridas. Además, los
+y el tiempo de los \textit{callbacks} pueden variar entre corridas. Además, los
 perfiles QoS de grabación y reproducción deben ser compatibles con los nodos evaluados. Por ello,
 la grabación controla la entrada del experimento, mientras que las configuraciones, la velocidad de
 reproducción y la cantidad de repeticiones deben fijarse por separado.
@@ -485,30 +486,30 @@ de la señal del acelerómetro.
 
 La orientación de la cámara puede describirse mediante ángulos de Euler: \emph{roll} ($\phi$),
 \emph{pitch} ($\theta$) y \emph{yaw} ($\psi$). En la convención óptica de la D435i, $x$
-apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En esa convención, roll
-corresponde a la rotación alrededor de $z$, pitch alrededor de $x$ y yaw alrededor de $y$,
-como se muestra en la Figura~\ref{fig:euler-angles}.
+apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En esa convención,
+\textit{roll} corresponde a la rotación alrededor de $z$, \textit{pitch} alrededor de $x$ y
+\textit{yaw} alrededor de $y$, como se muestra en la Figura~\ref{fig:euler-angles}.
 
 \begin{figure}[ht]
   \centering
   \begin{minipage}[b]{0.32\textwidth}
     \centering
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll_30.png}
-    \subcaption{Roll $=30^\circ$: rotación alrededor de $z$.}
+    \subcaption{\textit{Roll} $=30^\circ$: rotación alrededor de $z$.}
     \label{fig:cam-roll-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_n30.png}
-    \subcaption{Pitch $=-30^\circ$: rotación alrededor de $x$.}
+    \subcaption{\textit{Pitch} $=-30^\circ$: rotación alrededor de $x$.}
     \label{fig:cam-pitch-30}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/yaw_30.png}
-    \subcaption{Yaw $=30^\circ$: rotación alrededor de $y$.}
+    \subcaption{\textit{Yaw} $=30^\circ$: rotación alrededor de $y$.}
     \label{fig:cam-yaw-30}
   \end{minipage}
   \caption[Ángulos de Euler en la convención óptica de la cámara]{Ángulos de Euler en la convención óptica de la cámara. Cada rotación se
@@ -516,11 +517,11 @@ como se muestra en la Figura~\ref{fig:euler-angles}.
   \label{fig:euler-angles}
 \end{figure}
 
-La Figura~\ref{fig:euler-angles} también permite distinguir dos funciones diferentes. Roll y
-pitch modifican la relación entre la nube y el plano de suelo, por lo que deben compensarse
-antes de segmentar. En cambio, yaw rota la cámara alrededor de la vertical y no cambia qué
-puntos pertenecen al suelo. Su importancia aparece en v2, cuando se acumulan observaciones en
-un marco común.
+La Figura~\ref{fig:euler-angles} también permite distinguir dos funciones diferentes. \textit{Roll}
+y \textit{pitch} modifican la relación entre la nube y el plano de suelo, por lo que deben
+compensarse antes de segmentar. En cambio, \textit{yaw} rota la cámara alrededor de la vertical y
+no cambia qué puntos pertenecen al suelo. Su importancia aparece en v2, cuando se acumulan
+observaciones en un marco común.
 
 \subsubsection{Singularidad de Euler y cuaterniones}
 
@@ -532,8 +533,9 @@ casi verticalmente hacia abajo.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/pitch_n90.png}
-  \caption[Singularidad \emph{gimbal lock} de los ángulos de Euler]{Singularidad \emph{gimbal lock}: con pitch $=-90^\circ$ la cámara apunta
-    verticalmente hacia abajo y los ejes de roll y yaw quedan alineados.}
+  \caption[Singularidad \emph{gimbal lock} de los ángulos de Euler]{Singularidad \emph{gimbal lock}
+    : con \textit{pitch} $=-90^\circ$ la cámara apunta verticalmente hacia abajo y los ejes de
+    \textit{roll} y \textit{yaw} quedan alineados.}
   \label{fig:cam-gimbal}
 \end{figure}
 
@@ -551,9 +553,9 @@ representa una rotación de ángulo $\theta$ alrededor de un eje unitario $\hat{
 \end{equation}
 La rotación de un punto $\mathbf{p}$ se expresa como
 $\mathbf{p}'=q\otimes(0,\mathbf{p})\otimes q^*$, donde $q^*$ es el conjugado. La
-Figura~\ref{fig:quat-orientations} muestra las poses resultantes junto con el cuaternión
-unitario que las representa: a la izquierda, una composición de roll y pitch, y a la derecha,
-una configuración singular para Euler donde distintas ternas angulares pueden describir la
+Figura~\ref{fig:quat-orientations} muestra las poses resultantes junto con el cuaternión unitario
+que las representa: a la izquierda, una composición de \textit{roll} y \textit{pitch}, y a la
+derecha, una configuración singular para Euler donde distintas ternas angulares pueden describir la
 misma orientación física.
 
 \begin{figure}[ht]
@@ -561,7 +563,7 @@ misma orientación física.
   \begin{minipage}[b]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll30_pitch_n25.png}
-    \subcaption{Roll y pitch compuestos en un único cuaternión.}
+    \subcaption{\textit{Roll} y \textit{pitch} compuestos en un único cuaternión.}
     \label{fig:cam-quat-composed}
   \end{minipage}
   \hfill
@@ -581,9 +583,9 @@ misma orientación física.
 La IMU de la D435i incluye acelerómetro y giróscopo de tres ejes \cite{RS-D400}. En v1, el
 acelerómetro se usa para estimar la dirección de la gravedad. Esta elección evita integrar
 el giróscopo o ejecutar un filtro de orientación completo: para detectar suelo es suficiente conocer
-roll y pitch respecto de la vertical, mientras que yaw no modifica la altura de los puntos ni
-la coplanaridad del piso. En reposo, en el marco óptico de la cámara, una cámara horizontal
-mide aproximadamente $\mathbf{a}=(0,-g,0)$, como se muestra en la
+\textit{roll} y \textit{pitch} respecto de la vertical, mientras que \textit{yaw} no modifica la
+altura de los puntos ni la coplanaridad del piso. En reposo, en el marco óptico de la cámara, una
+cámara horizontal mide aproximadamente $\mathbf{a}=(0,-g,0)$, como se muestra en la
 Figura~\ref{fig:cam-horizontal}.
 
 Un acelerómetro no mide directamente la aceleración cinemática del sensor, sino la
@@ -601,7 +603,7 @@ ambas contribuciones a partir de una única muestra no es posible.
   \label{fig:cam-horizontal}
 \end{figure}
 
-A partir de $\mathbf{a}=(a_x,a_y,a_z)^T$ pueden estimarse roll y pitch sin integración
+A partir de $\mathbf{a}=(a_x,a_y,a_z)^T$ pueden estimarse \textit{roll} y \textit{pitch} sin integración
 temporal. Para el marco óptico adoptado, conviene expresar primero la dirección hacia abajo como
 $\mathbf{g}_c=-\mathbf{a}$, porque el acelerómetro en reposo mide fuerza específica. Entonces:
 \begin{equation}
@@ -610,7 +612,7 @@ $\mathbf{g}_c=-\mathbf{a}$, porque el acelerómetro en reposo mide fuerza espec�
   \theta = \operatorname{atan2}\!\left(-a_z,\sqrt{a_x^2+a_y^2}\right).
   \label{eq:accel-roll-pitch}
 \end{equation}
-La Ecuación~\ref{eq:accel-roll-pitch} no estima yaw, ya que la gravedad no contiene
+La Ecuación~\ref{eq:accel-roll-pitch} no estima \textit{yaw}, ya que la gravedad no contiene
 información sobre rotación alrededor de la vertical. Estas expresiones permiten interpretar
 la medición, pero la implementación no calcula ambos ángulos para encadenar sus rotaciones.
 Para construir el marco alineado a
@@ -717,7 +719,7 @@ adoptados se especifican en la Sección~\ref{sec:metodo-v1-suelo}.
 En una escena real, el plano del suelo coexiste con obstáculos, paredes y ruido. RANSAC
 (\emph{Random Sample Consensus}) estima modelos paramétricos en presencia de valores atípicos
 \cite{Thrun2005}. Para planos, cada iteración muestrea tres puntos, ajusta un candidato y cuenta
-inliers con distancia menor que $\varepsilon$. Si la fracción de inliers es $\rho$, la
+\textit{inliers} con distancia menor que $\varepsilon$. Si la fracción de \textit{inliers} es $\rho$, la
 probabilidad de fallar en $K$ iteraciones es:
 \begin{equation}
   P_{\mathrm{fail}} = (1-\rho^3)^K.
@@ -738,7 +740,7 @@ idea sobre un corte bidimensional, usando la convención geométrica adoptada en
   \label{fig:mt-ransac-plano-inliers}
 \end{figure}
 
-Luego de seleccionar los inliers, el plano se refina por mínimos cuadrados. Se minimiza:
+Luego de seleccionar los \textit{inliers}, el plano se refina por mínimos cuadrados. Se minimiza:
 \begin{equation}
   J(\mathbf{n},d) =
   \sum_{i=1}^{n}\left(\mathbf{n}^T\mathbf{p}_i+d\right)^2.
@@ -827,12 +829,12 @@ se documentan en la Sección~\ref{sec:arq-sensor}.
 El problema es que ninguna de las dos mediciones inerciales resuelve por sí sola la orientación
 de forma robusta. El giróscopo describe bien los cambios rápidos de orientación, pero su
 integración acumula deriva. El acelerómetro, en cambio, ofrece una referencia de baja
-frecuencia asociada a la gravedad, útil para corregir roll y pitch cuando la aceleración
+frecuencia asociada a la gravedad, útil para corregir \textit{roll} y \textit{pitch} cuando la aceleración
 dinámica no domina la medición \cite{Woodman2007}. Esta complementariedad motiva el uso de
 un filtro que propague la orientación con el giróscopo y la corrija con la dirección de
 gravedad medida por el acelerómetro.
 
-La deriva resulta especialmente relevante para el yaw. En una aproximación discreta, cuando el
+La deriva resulta especialmente relevante para el \textit{yaw}. En una aproximación discreta, cuando el
 eje vertical del sensor coincide con la vertical del marco de referencia, la integración de la
 velocidad angular alrededor de ese eje puede expresarse como
 \begin{equation}
@@ -841,7 +843,7 @@ velocidad angular alrededor de ese eje puede expresarse como
 \end{equation}
 La Ecuación~\ref{eq:heading-integration} permite observar que un sesgo constante del giróscopo
 produce un error angular acumulativo \cite{Woodman2007}. La corrección gravitatoria limita este
-efecto en roll y pitch, pero no proporciona una referencia absoluta para el yaw, porque una
+efecto en \textit{roll} y \textit{pitch}, pero no proporciona una referencia absoluta para el \textit{yaw}, porque una
 rotación alrededor de la vertical no modifica la dirección de la gravedad medida por el
 acelerómetro.
 
@@ -901,8 +903,8 @@ Madgwick~\cite{MadgwickInternalReport2010}.
   \label{fig:mt-madgwick-bloques}
 \end{figure}
 
-Sin magnetómetro, la gravedad no hace observable el yaw absoluto. Por eso, en este sistema
-la corrección de la rama superior limita principalmente la deriva de roll y pitch, mientras
+Sin magnetómetro, la gravedad no hace observable el \textit{yaw} absoluto. Por eso, en este sistema
+la corrección de la rama superior limita principalmente la deriva de \textit{roll} y \textit{pitch}, mientras
 que la evolución horizontal debe provenir de las correspondencias visuales. La orientación
 filtrada actúa como entrada auxiliar de la odometría RGB-D, sin una optimización visual-inercial
 conjunta. Madgwick presenta, además, un bajo costo de cálculo por muestra.
@@ -934,7 +936,7 @@ la convención óptica de la cámara.
 
 La transformación entre convenciones no altera la información física. Solo expresa la misma
 pose en ejes compatibles con la grilla local. Para el mapa 2D se conserva la posición
-horizontal del sensor y el yaw extraído de la orientación. Roll y pitch no se aplican en esta
+horizontal del sensor y el \textit{yaw} extraído de la orientación. \textit{Roll} y \textit{pitch} no se aplican en esta
 etapa porque la nube ya fue alineada con gravedad en v1. Esta separación evita mezclar la
 estabilización vertical de la percepción con la acumulación horizontal del mapa.
 
@@ -948,7 +950,7 @@ horizontales internas es:
 La orientación se precompone con el cuaternión
 $q_{\mathrm{ROS}\rightarrow\mathrm{int}}=(0{,}5,0{,}5,-0{,}5,0{,}5)$, escrito como
 $(w,x,y,z)$, y después se proyecta la dirección frontal sobre el plano $XZ$ para conservar
-únicamente yaw. Cada punto local $\mathbf p_l=(x,0,z)$ se inserta mediante
+únicamente \textit{yaw}. Cada punto local $\mathbf p_l=(x,0,z)$ se inserta mediante
 \begin{equation}
   \mathbf p_{\mathrm{odom}}=q_{\mathrm{yaw}}\,\mathbf p_l\,q_{\mathrm{yaw}}^*
   +(x_{\mathrm{int}},0,z_{\mathrm{int}}).
@@ -990,7 +992,7 @@ del suelo, publicada por el filtro geométrico, se usa para ubicar correctamente
 la visualización y mantener consistencia entre la nube 3D, el plano de suelo y la
 representación 2D.
 
-\subsubsection{Grillas de ocupación y log-odds}
+\subsubsection{Grillas de ocupación y \textit{log-odds}}
 
 La grilla de ocupación fue introducida por Elfes \cite{Elfes1989} como una discretización
 probabilística del espacio. Cada celda $m_i$ almacena la probabilidad de ocupación
@@ -1045,7 +1047,7 @@ presentan en las Secciones~\ref{sec:metodo-v2-evidencia} y~\ref{sec:metodo-v2-oc
 Los valores operativos se reúnen en la Tabla~\ref{tab:impl-mapper-params} y su sensibilidad
 se examina en la Sección~\ref{sec:resultados-log-odds-calibration}.
 
-El valor de log-odds es la representación interna del mapeador. Una celda jamás observada debe
+El valor de \textit{log-odds} es la representación interna del mapeador. Una celda jamás observada debe
 distinguirse de otra observada cuya evidencia se encuentra equilibrada: ambas pueden tener
 probabilidad $0{,}5$, pero solo la segunda contiene información. La codificación concreta en
 \texttt{nav\_msgs/OccupancyGrid} se describe en el Capítulo~\ref{chap:implementacion}.
@@ -1063,7 +1065,7 @@ contradictorias repetidas para invertir la evidencia. Este ejemplo muestra tanto
 temporal interna como su codificación en el mensaje publicado.
 
 La Figura~\ref{fig:mt-ejemplo-log-odds} representa la secuencia numérica anterior. En cada
-punto se muestran por separado el log-odds del eje vertical, la probabilidad recuperada y el
+punto se muestran por separado el \textit{log-odds} del eje vertical, la probabilidad recuperada y el
 valor almacenado en \texttt{data[i]} del mensaje \texttt{OccupancyGrid}. El cruce por $l=0$
 permite identificar cuándo la evidencia acumulada deja de favorecer ocupación y pasa a favorecer
 espacio libre.
@@ -1071,7 +1073,7 @@ espacio libre.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.78\textwidth]{__Graficos/marco_teorico/ejemplo_log_odds/salida/ejemplo_log_odds.png}
-  \caption[Evolución del log-odds y valor de ocupación publicado]{Evolución del log-odds de una celda inicialmente desconocida y conversión de cada
+  \caption[Evolución del \textit{log-odds} y valor de ocupación publicado]{Evolución del \textit{log-odds} de una celda inicialmente desconocida y conversión de cada
   estado al valor publicado en \texttt{OccupancyGrid.data[i]}, utilizando la configuración
   de incrementos $p_{\mathrm{occ}}=0{,}9$ y $p_{\mathrm{free}}=0{,}3$.}
   \label{fig:mt-ejemplo-log-odds}
@@ -1124,7 +1126,7 @@ Sección~\ref{sec:metodo-v2-ocupacion}.
 
 El filtrado espacial aparece en dos niveles. Primero, la reducción a \texttt{DepthGrid} resume
 múltiples muestras en celdas. Segundo, la grilla de ocupación acumula evidencia por celda en
-el plano local. El filtrado temporal surge de la actualización log-odds: observaciones
+el plano local. El filtrado temporal surge de la actualización \textit{log-odds}: observaciones
 persistentes refuerzan ocupación y mediciones libres repetidas la reducen. Este comportamiento
 suaviza detecciones esporádicas, aunque requiere saturación y olvido para evitar que el mapa
 se vuelva rígido frente a cambios reales. El olvido puede implementarse por decaimiento temporal,

@@ -18,7 +18,7 @@ restringe la cantidad y calidad de información espacial disponible para el usua
 los sensores de profundidad por visión estéreo activa, como la familia Intel RealSense
 \cite{RS-D400}, permiten obtener una medición densa con información tridimensional dentro de su
 campo de visión. Su adecuación a una plataforma portátil y de baja latencia depende también
-del procesamiento ejecutado sobre el hardware embebido.
+del procesamiento ejecutado sobre el \textit{hardware} embebido.
 
 Este trabajo parte del principio de neuroplasticidad sensorial, según el cual el cerebro puede
 reorganizarse para aprovechar de manera más eficiente los sentidos restantes cuando la visión está
@@ -137,14 +137,14 @@ El desarrollo del módulo se organiza en tres niveles incrementales:
   \item \textbf{v0 (percepción instantánea):} procesar imágenes de profundidad mediante reducción
         de dimensionalidad para producir una grilla estructurada de baja resolución con
         estadísticas por celda (distancia mínima, media y conteo de puntos válidos), y publicar
-        dicha salida en tópicos ROS~2 estandarizados, visualizarla sin depender del hardware físico
+        dicha salida en tópicos ROS~2 estandarizados, visualizarla sin depender del \textit{hardware} físico
         y serializarla para su transmisión mediante UART.
   \item \textbf{v1 (percepción filtrada):} incorporar etapas de filtrado de la medición para
         mejorar la relevancia de la señal destinada a navegación asistida, suprimiendo
         contribuciones espurias del entorno y estabilizando la representación ante variaciones de
         pose del portador.
   \item \textbf{v2 (mapeo local):} implementar una capa de mapeo de corto alcance basada en
-        grillas de ocupación log-odds \cite{Elfes1989, Thrun2005}, con memoria temporal de
+        grillas de ocupación \textit{log-odds} \cite{Elfes1989, Thrun2005}, con memoria temporal de
         obstáculos, mecanismo de desplazamiento de una ventana local con ejes fijos en el marco
         odométrico y odometría RGB-D asistida por orientación inercial.
 \end{itemize}

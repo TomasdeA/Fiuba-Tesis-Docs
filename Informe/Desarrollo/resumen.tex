@@ -29,7 +29,7 @@ UART destinada a la interfaz física de la segunda etapa, además de ofrecer una
 resultados para depuración. Sobre esa base, la v1 mejora la interpretación de las mediciones:
 alinea la nube con la gravedad, retira suelo y una región superior excluida, y organiza los
 obstáculos por dirección y altura. Por último, la v2 añade memoria espacial: usa la salida filtrada
-de v1 para construir un mapa local de ocupación 2D basado en log-odds, con trazado de rayos
+de v1 para construir un mapa local de ocupación 2D basado en \textit{log-odds}, con trazado de rayos
 Bresenham, ventana deslizante y odometría RGB-D asistida por orientación inercial, conservando
 información reciente de obstáculos que han dejado de estar dentro del campo de visión de la cámara.
 Un nodo de fusión combina esta memoria espacial con la percepción frontal instantánea de v1.
