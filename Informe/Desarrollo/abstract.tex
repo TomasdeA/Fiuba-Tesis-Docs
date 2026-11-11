@@ -1,22 +1,14 @@
-People who are blind or have low vision face significant difficulties when navigating unfamiliar or
-dynamic environments. Traditional assistive tools such as the white cane have limited range and
-spatial resolution, and fail to effectively detect obstacles at head height. Meanwhile, fields such
-as mobile robotics have consolidated a set of perception, mapping and inter-process communication
-technologies that enable autonomous systems to interpret their surroundings in real time, yet
-their adaptation to personal assisted mobility requires considering both the representation
-and the output channel.
+People who are blind or have low vision face difficulties when navigating unfamiliar or
+dynamic environments. Traditional tools such as the white cane have limited range and coverage
+of obstacles at head height. This thesis adapts perception and mapping technologies from mobile
+robotics to generate spatial information for assisted navigation.
 
-The main focus of this thesis is to study, evaluate, and adapt existing technologies, including
-active stereo depth sensing, probabilistic occupancy grids, inertial data fusion, and the ROS 2
-ecosystem. The contribution consists in selecting and integrating these technologies to build a
-perception module for a low-cost assistive project, considering the constraints of a portable system:
-limited embedded computing resources and low latency. The choice of the haptic channel as the
-output interface is grounded in the principle of sensory substitution: the brain can reorganize to
-interpret tactile stimuli as spatial information when vision is reduced or absent. On that basis,
-the broader project seeks to translate visual spatial information into haptic stimuli interpretable
-for navigation. It is structured in two complementary stages: (i)~environment capture and local
-mapping, and (ii)~translation into a haptic interface. This thesis addresses exclusively the first
-stage.
+The work integrates active stereo vision, probabilistic occupancy grids, inertial data, and
+ROS~2 into the perception module of a low-cost assistive project, considering the computing
+and latency constraints of a portable device. The project draws on sensory substitution to
+communicate spatial information through haptic stimuli. It is divided into (i)~environment
+capture and local mapping, addressed in this thesis, and (ii)~translation into a haptic
+interface, corresponding to a second stage.
 
 Specifically, a ROS 2 module is implemented to transform measurements from an Intel RealSense
 D435i camera into a compact representation of the immediate surroundings. The configuration
@@ -36,7 +28,7 @@ spatial memory with the instantaneous frontal perception of v1.
 
 The evaluation examines ground geometry through the distances between the observed points and a
 plane fitted to the surface. Ground and obstacle classification is assessed against labeled
-surfaces using precision and recall. Temporal stability, processing times, and resource usage are
+surfaces using precision and sensitivity (recall). Temporal stability, processing times, and resource usage are
 also examined with the PC and Raspberry Pi~5 configurations. The recordings show the retention and
 reobservation of an object in the map, as well as spurious odometry displacement in the presence of
 moving objects and cells that remain occupied after an object is removed. The evaluation covers
