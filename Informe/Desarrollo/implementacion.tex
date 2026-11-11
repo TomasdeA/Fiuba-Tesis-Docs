@@ -1,0 +1,900 @@
+% Implementación concreta del sistema disponible en develop/nav_mapper.
+La implementación convierte el método en una cadena ejecutable: recibe observaciones,
+las transforma en una representación compacta y prepara órdenes para su transmisión a la
+interfaz háptica de la segunda etapa.
+El recorrido del capítulo sigue esa cadena. Primero se establece el contrato de datos
+común. Luego, v0 permite completar el trayecto desde la imagen hasta la intensidad,
+v1 incorpora la selección geométrica de obstáculos y v2 añade memoria espacial y
+alertas contextuales. Finalmente se describe cómo transmitir la salida, poner en
+marcha el conjunto y registrar su funcionamiento.
+
+La organización de componentes se presenta en el Capítulo~\ref{chap:arquitectura}
+y los procedimientos en el Capítulo~\ref{chap:metodo}. Aquí se precisan las decisiones de
+código y configuración que determinan el comportamiento durante la ejecución.
+El Anexo~\ref{anexo:trazabilidad} permite localizar los nodos, tópicos y archivos
+fuente. Los valores indicados corresponden al lanzamiento integrado y sus archivos de
+configuración. Se distinguen de las constantes internas que no se exponen como
+parámetros ROS. Cada versión comienza con los argumentos que la habilitan. Los comandos
+completos se reúnen en la Sección~\ref{sec:impl-ejecucion} como referencia de uso.
+
+\section{Representación de los datos}
+
+Las tres versiones separan la descripción geométrica de la orden de intensidad mediante
+dos mensajes de \texttt{custom\_interfaces}. \texttt{DepthGrid} conserva las distancias
+y la cantidad de puntos de cada celda. \texttt{HapticGrid} contiene las intensidades
+calculadas a partir de esa información. Esta separación permite modificar la percepción
+sin cambiar el formato que recibe la interfaz de actuación.
+En \texttt{DepthGrid}, \code{cells} es un arreglo en orden por filas: la celda $(r,c)$
+se accede mediante \code{cells[r*cols+c]}. Cada elemento almacena conteo, media, mínimo y
+máximo. Una celda vacía tiene conteo cero y estadísticas \texttt{NaN}.
+\texttt{HapticGrid} mantiene ese orden en el arreglo \code{intensities}, con valores
+finitos entre 0 y 100. El valor cero indica ausencia de una orden de vibración,
+tanto por falta de distancia válida como por una distancia que no produce
+estimulación. La evidencia geométrica se conserva en \texttt{DepthGrid}.
+La generación frontal copia el \code{header} de entrada a la salida para conservar
+la identificación de la observación. Estas marcas temporales permiten relacionar los datos
+de entrada y salida, mientras que los tiempos de procesamiento se registran por separado.
+
+\section{Versión v0: percepción frontal directa}
+
+La ruta directa se selecciona mediante \code{pipeline\_mode:=raw}. El procedimiento
+de reducción y la elección de estadísticos se describen en la
+Sección~\ref{sec:metodo-v0-depthgrid}. Aquí se precisa su ejecución sobre el mensaje de imagen.
+
+\subsection{Reducción de profundidad a \texttt{DepthGrid}}
+
+Esta etapa recibe una imagen de profundidad y produce una grilla de 5 filas y 10 columnas.
+Cada celda resume las mediciones válidas de una región de la imagen, según la
+Figura~\ref{fig:metodo-reduccion-v0-casos-limite}. La reducción conserva distancias,
+sin calcular todavía intensidades ni identificar el suelo.
+
+El nodo está implementado en
+\code{depth\_grid\_encoder/src/depth\_to\_matrix\_node.cpp}. Las operaciones
+sobre la imagen se encuentran en \code{depth\_utils.cpp}. La entrada \texttt{16UC1}
+se interpreta como profundidad en milímetros y se convierte a metros al acumular.
+Los parámetros \code{rows}, \code{cols} y
+\code{depth\_topic} se encuentran en
+\path{depth_grid_encoder/config/depth_to_matrix.yaml}. Los límites de profundidad
+proceden de \path{nav_bringup/config/sensor_range.yaml}, donde se definen como
+\code{depth\_min\_m} y \code{depth\_max\_m}. El lanzamiento integrado los asigna a
+\code{z\_min\_m} y \code{z\_max\_m} del codificador.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Parámetro} & \textbf{Configuración} & \textbf{Función} \\
+    \hline
+    \texttt{depth\_topic} & Tópico de la RealSense & Imagen de entrada \\
+    \texttt{rows} & 5 & Filas de salida \\
+    \texttt{cols} & 10 & Columnas de salida \\
+    \texttt{z\_min\_m} & 0,25 m & Profundidad mínima admitida \\
+    \texttt{z\_max\_m} & 5,00 m & Profundidad máxima admitida \\
+    \hline
+  \end{tabular}
+  \caption[Parámetros del codificador directo]{Parámetros operativos del codificador directo.}
+  \label{tab:impl-v0-params}
+\end{table}
+
+El \textit{callback} \code{onDepthImage()} delega el cálculo en
+\code{compute\_depth\_stats()}. Antes de recorrer la imagen, la función valida
+que el formato sea \texttt{16UC1}, que ancho y alto sean distintos de cero, que
+el paso de fila sea múltiplo de dos bytes y que el búfer contenga todas las
+filas declaradas. El acceso se realiza mediante una vista sobre el búfer del
+mensaje, sin generar una copia completa de la imagen.
+
+La partición de la imagen y el cálculo de estadísticas por región siguen el
+esquema descrito en la Sección~\ref{sec:mt-representacion-compacta}.
+
+El intervalo de la Tabla~\ref{tab:impl-v0-params} selecciona las muestras que
+contribuyen a las estadísticas de \texttt{DepthGrid}. El alcance de la advertencia
+frontal se configura por separado en el generador háptico, como se detalla en la
+Sección~\ref{sec:impl-haptica}.
+
+\subsection{Generación de la señal háptica}
+\label{sec:impl-haptica}
+
+Una vez reducida la imagen, la grilla alimenta la etapa de actuación compartida.
+El \textit{callback} \code{onGrid()} de \texttt{haptic\_grid\_generator} comprueba las
+dimensiones y la cantidad de celdas e inicializa el arreglo de intensidades en cero.
+Aplica \code{distanceToIntensity()} al campo \code{min\_m} de las celdas cuyo conteo
+es positivo y cuyo mínimo es finito y mayor que cero. La ley se presenta en la
+Sección~\ref{sec:metodo-v0-intensidad}.
+
+Los parámetros \code{z\_min\_m} y \code{z\_max\_m} de
+\texttt{haptic\_grid\_generator} se definen en
+\path{haptic_grid_generator/config/params.yaml}. Aunque sus nombres coinciden con
+los del codificador, aquí fijan los extremos de la conversión distancia--intensidad
+de la Tabla~\ref{tab:impl-haptica-rango}. En el lanzamiento integrado,
+\path{nav_bringup/launch/nav.launch.py} asigna al límite inferior el valor común
+\code{depth\_min\_m} y fija el superior explícitamente en 3,00~m, sustituyendo los
+valores del YAML para ese lanzamiento.
+
+\begin{table}[htbp]
+  \centering
+\caption[Parámetros de conversión frontal a intensidad]{Parámetros de conversión de distancia a intensidad frontal en el generador háptico.}
+  \label{tab:impl-haptica-rango}
+
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Parámetro} & \textbf{Configuración} & \textbf{Función} \\
+    \hline
+    \texttt{z\_min\_m} & 0,25 m & Distancia de saturación a intensidad 100 \\
+    \texttt{z\_max\_m} & 3,00 m & Distancia a partir de la cual la intensidad es cero \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+La función satura la intensidad en 100 para distancias positivas menores o iguales
+al límite inferior y en cero para distancias mayores o iguales al superior.
+Por ello, una medición de 4~m se conserva en \texttt{DepthGrid}, dentro del rango
+de percepción de \SI{0.25}{\metre}--\SI{5}{\metre}, pero produce intensidad frontal
+cero, al igual que una celda sin observación. El límite de 3~m actúa sobre la
+conversión y no elimina las mediciones ya representadas en la grilla.
+Esta conversión frontal se utiliza en las tres versiones. En v2, la fusión con
+el riesgo contextual puede aumentar la intensidad final, según el procedimiento
+de la Sección~\ref{sec:metodo-v2-fusion}.
+
+\section{Versión v1: filtrado geométrico de obstáculos}
+
+Para ejecutar v1 se selecciona \code{pipeline\_mode:=filtered}, que codifica
+la nube de obstáculos en \texttt{DepthGrid}, y \code{use\_perception:=true},
+que inicia el filtro encargado de producirla.
+Con ello cambia la selección de las distancias que llegan a la grilla, mientras
+se conserva la conversión háptica de v0. El tratamiento geométrico se describe en la Sección~\ref{sec:metodo-v1-proyeccion}.
+
+Si la nube proviene de una fuente externa, se mantiene el modo filtrado
+y se utiliza \code{use\_perception:=false}. Por ejemplo, reproducir la nube y la altura
+de cámara desde una grabación derivada permite evaluar el codificador y la salida
+háptica sin repetir el filtrado.
+
+\subsection{Proyección, alineación y clasificación}
+
+El filtro recibe profundidad y aceleración, y entrega una nube de obstáculos junto con
+una estimación filtrada de la altura de cámara. Primero convierte la profundidad en
+puntos tridimensionales y los orienta respecto de la gravedad. Luego estima el plano
+de suelo para decidir qué puntos conservar. La Figura~\ref{fig:metodo-flujo-estimador-suelo}
+permite seguir ese recorrido. \code{DepthProjector} realiza la retroproyección, \code{GravityAligner} aplica
+la orientación obtenida del acelerómetro y \code{GroundEstimator} estima y clasifica
+el suelo. El filtro conserva los puntos cuya profundidad axial está estrictamente
+entre \code{range\_min\_m} y \code{range\_max\_m}. Publica los obstáculos y la
+altura filtrada de cámara, que también alimenta al codificador en v1.
+
+\begin{table}[htbp]
+  \centering
+\caption[Configuración del filtro geométrico y del seguimiento de altura]{Configuración del filtro geométrico y del seguimiento de altura.}
+  \label{tab:impl-filter-params}
+
+  \scriptsize
+  \begin{tabular}{p{0.31\textwidth}p{0.16\textwidth}p{0.42\textwidth}}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor} & \textbf{Propósito} \\
+    \hline
+    \texttt{depth\_pixel\_stride} & 2 & Muestrear cada dos píxeles en ambos ejes \\
+    \texttt{ransac\_max\_iter} & 100 & Máximo de hipótesis de plano \\
+    \texttt{ransac\_max\_band\_points} & 5000 & Acotar candidatos de suelo \\
+    \texttt{ground\_inlier\_tol} & 0,0 & Estimar tolerancia desde el ruido \\
+    \texttt{min\_person\_height\_m} & 1,30 m & Cota inferior de candidatos a suelo en $Y$ \\
+    \texttt{ceiling\_delta\_m} & 0,10 m & Excluir puntos por encima de la cámara \\
+    \texttt{enable\_plane\_cache} & \texttt{true} & Reutilizar un plano todavía válido \\
+    \texttt{cached\_plane\_min\_quality} & 0,45 & Calidad mínima de reutilización \\
+    \texttt{cached\_plane\_min\_inliers} & 80 & Soporte mínimo para reutilizar el plano \\
+    \texttt{height\_min\_ground\_quality} & 0,35 & Calidad mínima para actualizar altura \\
+    \texttt{height\_min\_ground\_inliers} & 50 & Soporte mínimo del plano de suelo \\
+    \texttt{height\_max\_ground\_tilt\_deg} & 8 grados & Inclinación máxima aceptada del suelo \\
+    \texttt{height\_filter\_alpha} & 0,03 & Suavizado durante el seguimiento normal \\
+    \texttt{height\_max\_step\_m} & 0,005 m & Cambio máximo por actualización normal \\
+    \texttt{height\_outlier\_reject\_m} & 0,25 m & Salto que exige confirmación temporal \\
+    \texttt{height\_change\_confirmations} & 5 & Estimaciones coherentes para confirmar un cambio \\
+    \texttt{height\_change\_consistency\_m} & 0,08 m & Tolerancia entre estimaciones candidatas \\
+    \texttt{height\_transition\_alpha} & 0,08 & Suavizado durante un cambio confirmado \\
+    \texttt{height\_transition\_max\_step\_m} & 0,02 m & Cambio máximo durante la transición \\
+    \texttt{height\_publish\_delta\_m} & 0,01 m & Variación acumulada mínima para publicar \\
+    \texttt{async\_obstacle\_cloud\_publish} & \texttt{true} & Desacoplar serialización de nube \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+La Tabla~\ref{tab:impl-filter-params} reúne controles de tres decisiones diferentes:
+reutilizar el plano anterior, buscar uno nuevo cuando el anterior no resulta admisible
+y actualizar la altura que utiliza el codificador. Rechazar un plano almacenado conduce
+a una nueva estimación. En cambio, rechazar una medición de altura conserva la altura
+filtrada anterior, sin implicar por sí solo que se descarte toda la nube.
+
+Para reutilizar el plano se exige que al menos 80 puntos candidatos sean compatibles
+con él y que representen una fracción de al menos 0,45 de los candidatos evaluados.
+La actualización de altura exige un plano válido, al menos 50 puntos compatibles,
+calidad de al menos 0,35 e inclinación no mayor que 8 grados. Estos controles se aplican
+en etapas distintas. Además, la calidad de un plano reutilizado se calcula sobre los
+candidatos a suelo, mientras que la de RANSAC se calcula sobre la banda seleccionada.
+Por ello, ambos valores de calidad no representan porcentajes directamente comparables
+sobre un mismo conjunto de puntos.
+
+Los umbrales de la Tabla~\ref{tab:impl-filter-params} también delimitan qué
+parte del entorno puede clasificarse como suelo u obstáculo. La altura mínima
+restringe la búsqueda de suelo respecto de la cámara y presupone el montaje a la
+altura prevista. El margen superior excluye puntos situados por encima de ella.
+Estas decisiones importan al interpretar escenas capturadas con otra altura de montaje.
+El salto de dos píxeles acota el trabajo de proyección y conserva más activaciones
+que los saltos 3 y 4 en las escenas evaluadas. Su selección considera conjuntamente
+tiempo y conservación, según la Sección~\ref{sec:res-ajuste-parametros}.
+
+\label{sec:impl-altura}
+La configuración de la Tabla~\ref{tab:impl-filter-params} prioriza la estabilidad
+de la altura utilizada para definir las bandas verticales de la grilla. La primera
+estimación aceptada inicializa la altura. Las siguientes solo la actualizan si el
+plano de suelo reúne suficiente calidad, soporte e inclinación compatible.
+En el seguimiento normal se aplica el 3\,\% de la diferencia entre la altura medida y
+la filtrada, limitado a un cambio máximo de 0,005~m por actualización. Así, una diferencia
+de 0,10~m produce un ajuste de 0,003~m. El paso máximo limita el movimiento de la
+estimación, no la separación admisible entre mediciones.
+
+Si la diferencia supera 0,25~m, la altura anterior se conserva mientras se comprueba
+si el cambio persiste. Se requieren cinco estimaciones admitidas coherentes con una
+altura candidata. La tolerancia de 0,08~m se aplica entre cada medición y ese candidato,
+que se actualiza durante la confirmación. Su función es admitir dispersión en las
+mediciones de un cambio persistente, mientras que el límite de 0,005~m controla la
+suavidad de la salida normal. Una estimación que supera esa tolerancia respecto del candidato reinicia la confirmación.
+Una vez confirmado el cambio se habilita una transición con coeficiente 0,08 y paso
+máximo de 0,02~m por actualización. El seguimiento normal se recupera cuando la diferencia
+entre la medición y la altura filtrada vuelve a ser como máximo 0,25~m.
+La publicación se realiza cuando la variación acumulada respecto de la última altura
+publicada alcanza 0,01~m. Como los límites de paso se aplican por actualización y no
+por segundo, la velocidad de adaptación depende de la frecuencia de mediciones aceptadas.
+Estos controles limitan la propagación de variaciones aisladas a la grilla, a costa
+de una respuesta gradual ante cambios reales de altura.
+
+La Tabla~\ref{tab:impl-geometria-interna} completa esos ajustes con los valores
+internos que gobiernan la alineación y la búsqueda del plano. El filtro del
+acelerómetro conserva la orientación anterior durante la dinámica detectada.
+Por su parte, aceptar un plano para clasificar puntos exige criterios distintos
+de los controles adicionales empleados para actualizar la altura o reutilizar la caché.
+Así, detectar suelo no implica necesariamente modificar las bandas de la grilla.
+Las tablas documentan la configuración utilizada. La selección experimental del salto
+de píxeles se presenta en el Capítulo~\ref{chap:resultados}, mientras que los umbrales de caché y seguimiento
+de altura se conservaron durante esa evaluación, sin una optimización individual de
+cada valor.
+
+\begin{table}[htbp]
+  \centering
+\caption[Valores internos del filtrado inercial y la estimación de suelo]{Valores internos del filtrado inercial y la estimación de suelo.
+  Permanecen fijados en el código de la implementación descrita.}
+  \label{tab:impl-geometria-interna}
+
+  \scriptsize
+  \begin{tabular}{p{0.37\textwidth}p{0.20\textwidth}p{0.32\textwidth}}
+    \hline
+    \textbf{Constante interna} & \textbf{Valor} & \textbf{Efecto} \\
+    \hline
+    Suavizado del acelerómetro & 0,136 & Peso de la muestra nueva \\
+    Rechazo de aceleración & Norma $>2,5g$ & Conservar aceleración filtrada previa \\
+    Detección de dinámica & Desvío de $g>0,5$ m/s$^2$ & Conservar orientación previa \\
+    Histograma vertical & Paso 0,05 m, banda $[-0,10;+0,20]$ m & Seleccionar candidatos alrededor del pico \\
+    Tolerancia automática & Tres veces el ruido, acotada a 0,01--0,10 m & Adaptar el ajuste al ruido estimado \\
+    Tolerancia de respaldo & 0,03 m & Usar si el diagnóstico no es válido \\
+    Factor de tolerancia por alcance & 0,015 & Ampliar tolerancia de RANSAC con la distancia \\
+    Calidad mínima de RANSAC & 0,30 & Fracción de \textit{inliers} en la banda evaluada \\
+    Validación del plano & Calidad $\geq0,25$ e inclinación $<15^\circ$ & Validar candidato nuevo y caché refinada \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+El procedimiento de la Figura~\ref{fig:metodo-flujo-estimador-suelo} se ejecuta en
+\code{GroundEstimator::estimate}. La función \code{stage6\_refine} requiere al menos
+tres \textit{inliers} para sustituir el plano recibido y lo conserva si el ajuste por mínimos cuadrados
+no entrega un plano válido. La validación geométrica se realiza en \code{stage5\_validate}.
+Para un candidato nuevo, esta función se aplica antes del refinamiento y después solo se
+comprueba el campo \code{valid} del resultado, sin repetir los controles geométricos.
+En cambio, para un plano reutilizado, \code{stage5\_validate} se aplica también después
+del refinamiento. Esta diferencia determina qué controles debe superar el resultado de
+cada ruta.
+
+Los parámetros operativos se cargan desde
+\code{depth\_obstacle\_filter/config/params.yaml}, mientras que las constantes de la
+Tabla~\ref{tab:impl-geometria-interna} permanecen fijadas en el código.
+El diagnóstico y la preparación de la nube se ejecutan mediante \code{std::async} y se
+completan antes de intentar la caché. Como ambas tareas pueden ejecutarse en paralelo,
+la suma de sus duraciones no equivale al tiempo total transcurrido.
+El diagnóstico calcula estadísticas para determinar la tolerancia, sin reducir la cantidad
+de puntos. El refinamiento y la clasificación utilizan los puntos originales.
+
+\subsection{Publicación asíncrona de obstáculos}
+
+Una vez clasificados los puntos, queda el costo de preparar el mensaje de salida.
+Con \code{async\_obstacle\_cloud\_publish=true}, el \textit{callback} copia los puntos
+seleccionados y el encabezado del cuadro a una estructura de datos pendiente de
+publicación. Un hilo dedicado toma esos datos, construye el mensaje
+\texttt{PointCloud2} y lo publica. Solo se conserva una estructura pendiente:
+si llega una nueva antes de que el hilo tome la anterior, la reemplaza y se
+incrementa un contador de descartes. La ejecución prioriza así datos recientes
+en vez de acumular una cola creciente de publicaciones.
+
+La sustitución de los datos pendientes de publicación afecta la cantidad de observaciones que
+alcanzan las etapas siguientes. En v2 también condiciona la sincronización con
+la evidencia de suelo, como se explica en la Sección~\ref{sec:impl-local-mapper}.
+
+\subsection{Codificación angular de la nube filtrada}
+
+El codificador transforma la nube de obstáculos en la misma grilla que recibe el
+generador háptico. A diferencia de v0, las columnas corresponden a sectores angulares
+y las filas a bandas de altura, como muestra la Figura~\ref{fig:metodo-codificacion-angular}.
+La altura filtrada ajusta esas bandas, mientras que la apertura selecciona el sector
+horizontal representado.
+
+La nube publicada vuelve al formato común mediante
+\code{obstacle\_grid\_encoder}, que implementa la sectorización de la
+Sección~\ref{sec:metodo-v1-angular}. Internamente acumula en 110 sectores de un grado
+sobre $[-55^\circ,55^\circ)$ y después reduce los centros de esos sectores a diez
+columnas. Los parámetros angulares expresan \emph{semiaperturas}: el valor inicial
+45 corresponde a una región de $-45^\circ$ a $+45^\circ$. El control de índices
+comprueba el intervalo antes de convertir a entero, preservando ambos bordes de
+la selección nominal.
+
+La semiapertura solicitada se limita entre $15^\circ$ y $55^\circ$. El límite
+operativo se obtuvo a partir de las nubes registradas para la figura de codificación
+angular. Su determinación y alcance se documentan en las
+Secciones~\ref{sec:exp-apertura} y~\ref{sec:res-apertura}. El valor efectivo se publica
+en \code{/perception/depth\_grid/aperture\_state\_deg}. El visualizador utiliza el
+mismo máximo para el control interactivo.
+
+Antes de acumular, el codificador acepta \code{z\_min\_m} y \code{z\_max\_m}
+inclusive sobre la componente $Z$ del marco alineado. Los límites verticales
+utilizan \code{y\_min\_m} y la altura recibida más \code{y\_margin\_m}.
+\code{y\_default\_max\_m} se utiliza hasta recibir altura. El modo métrico se
+conserva como alternativa configurable.
+
+Con \code{hold\_last\_nonempty\_grid=true}, un cuadro vacío puede sustituirse por
+la última grilla no vacía durante \code{hold\_timeout\_ms=250}, según el reloj ROS
+del nodo. Esa copia recibe el encabezado del cuadro vacío actual: las estadísticas
+retenidas proceden de una observación anterior aunque el sello publicado sea nuevo.
+La protección actúa al recibir una nube. No genera publicaciones cuando dejan de
+llegar mensajes. Los registros de retención permiten distinguir una grilla nueva
+de una conservada al analizar continuidad.
+
+La Tabla~\ref{tab:impl-angular-params} reúne los límites angulares y verticales y la
+política de retención que determinan la representación publicada.
+
+\begin{table}[htbp]
+  \centering
+\caption[Configuración del codificador de obstáculos]{Configuración del codificador de obstáculos.}
+  \label{tab:impl-angular-params}
+
+  \scriptsize
+  \begin{tabular}{p{0.31\textwidth}p{0.17\textwidth}p{0.41\textwidth}}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor} & \textbf{Función} \\
+    \hline
+    \texttt{grid\_mapping\_mode} & \texttt{angular} & Sectorización horizontal \\
+    \texttt{h\_aperture\_deg} & 45 grados & Semiapertura inicial \\
+    \texttt{h\_aperture\_min\_deg} & 15 grados & Mínimo admitido \\
+    \texttt{h\_aperture\_max\_deg} & 55 grados & Semiapertura máxima operativa \\
+    \texttt{h\_sensor\_aperture\_deg} & 55 grados & Semiapertura de acumulación interna \\
+    \texttt{h\_resolution\_deg} & 1 grado & Resolución angular interna \\
+    \texttt{y\_min\_m} & $-0,20$ m & Límite vertical superior \\
+    \texttt{y\_default\_max\_m} & 2,20 m & Límite inferior de respaldo \\
+    \texttt{y\_margin\_m} & 0,10 m & Margen añadido a la altura recibida \\
+    \texttt{hold\_last\_nonempty\_grid} & \texttt{true} & Supresión de vacíos aislados \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+\section{Versión v2: mapa local y conciencia espacial}
+
+La ejecución de v2 mantiene \code{pipeline\_mode:=filtered} y
+\code{use\_perception:=true} de v1. Se agregan \code{use\_local\_mapper:=true}
+para construir el mapa, \code{odom\_source:=rtabmap\_odom} para obtener la
+odometría y \code{use\_spatial\_awareness:=true} para habilitar las alertas
+contextuales.
+
+La incorporación del mapa exige asociar cada observación con una pose y conservar
+evidencia entre cuadros. Para obtener esa pose, esta configuración inicia la
+odometría RGB-D de RTAB-Map y el filtro Madgwick que aporta una orientación IMU
+a dicha odometría. Las políticas de memoria y riesgo se desarrollan en la Sección~\ref{sec:metodo-v2}.
+
+La entrada RGB-D utiliza profundidad alineada con color. El controlador habilita acelerómetro
+y giróscopo y fija \code{unite\_imu\_method:=1}. Así, el controlador publica
+\path{/camera/camera/imu}. El filtro Madgwick consume esta IMU unificada, trabaja sin magnetómetro en el
+marco ENU (\textit{East--North--Up}, este--norte--arriba), con \code{gain=0.01} y
+\code{zeta=0.0}, y publica la orientación requerida por \code{rgbd\_odometry}.
+La convención ENU asigna los ejes $x$, $y$ y $z$ a este, norte y arriba, respectivamente.
+En ausencia de magnetómetro, esta elección fija la convención de orientación, pero no
+proporciona una referencia de norte geográfico.
+El lanzamiento demora cinco
+segundos el inicio del estimador visual para permitir que las entradas del
+sensor estén disponibles. La publicación de TF del estimador se deshabilita para mantener un único camino
+de transformaciones.
+
+La configuración de odometría combina inicialización inercial, predicción de movimiento y
+filtrado de Kalman con los límites de la Tabla~\ref{tab:impl-perfiles-ajustados}. La decimación y el
+tamaño acotado del mapa de características limitan el costo. La distribución de características
+entre regiones busca mantener soporte visual en distintas partes de la imagen. El reinicio
+automático del estimador permanece deshabilitado para que una pérdida de referencia resulte
+observable. Los límites de 1000 características por imagen y 3000 en el mapa visual acotan la
+extracción y la búsqueda de correspondencias. Su elección se sustenta en la disponibilidad de
+pose y el tiempo hasta mapa medidos en la Sección~\ref{sec:res-ajuste-parametros}. El efecto se
+evalúa para el conjunto de parámetros, sin atribuir el ahorro por separado a cada límite.
+
+\subsubsection{Configuración de ejecución por plataforma}
+
+La Tabla~\ref{tab:impl-perfiles-ajustados} reúne la configuración de ejecución en
+cada plataforma. Los perfiles oficiales se encuentran en \path{nav_bringup/config/}.
+Para PC se utiliza \path{pc.yaml} y para Raspberry,
+\path{raspberry.yaml}. El argumento \code{tuning\_profile}
+selecciona el archivo. Sus valores se aplican junto con los
+parámetros geométricos y de riesgo descritos en este capítulo.
+
+\begin{table}[!htb]
+\centering
+\caption[Configuración de odometría y ejecución por plataforma]{Configuración de odometría y ejecución por plataforma. Las celdas compartidas indican valores comunes. En PC se caracterizó la entrada mediante grabaciones. En Raspberry se comprobó además la adquisición nativa con el perfil indicado.}
+\label{tab:impl-perfiles-ajustados}
+\small
+\begin{tabularx}{\textwidth}{p{0.27\textwidth}ccX}
+\hline
+\textbf{Configuración} & \textbf{PC} & \textbf{Raspberry Pi~5} & \textbf{Función} \\
+\hline
+Resolución de entrada & 1280$\times$720 & 640$\times$480 & Definir el tamaño de las imágenes \\
+Tasa de entrada & 30 Hz & 15 Hz & Definir la frecuencia de entrada \\
+Decimación visual & 4 & 2 & Reducir la imagen para odometría \\
+\hline
+Estrategia de odometría & \multicolumn{2}{c}{Cuadro a mapa} & Estimar pose respecto del mapa visual \\
+Intervalo de sincronización aproximada & \multicolumn{2}{c}{10 ms} & Asociar color y profundidad \\
+Características visuales & \multicolumn{2}{c}{GFTT/ORB} & Detección y descripción con máscara de profundidad \\
+Profundidad visual máxima & \multicolumn{2}{c}{4 m} & Limitar observaciones visuales \\
+Mínimo de \textit{inliers} & \multicolumn{2}{c}{15} & Exigir soporte del ajuste \\
+Máximo de características & \multicolumn{2}{c}{1000} & Acotar extracción por imagen \\
+Distribución de características & \multicolumn{2}{c}{$3\times4$ regiones} & Repartir soporte visual \\
+Error de reproyección PnP & \multicolumn{2}{c}{2 píxeles} & Filtrar correspondencias \\
+Tamaño máximo del mapa de características & \multicolumn{2}{c}{3000} & Acotar memoria visual \\
+\hline
+Salto de píxeles & \multicolumn{2}{c}{2} & Reducir los puntos proyectados por el filtro geométrico \\
+Compilación & \multicolumn{2}{c}{\texttt{Release}} & Activar optimizaciones del compilador \\
+Marcadores de depuración & \multicolumn{2}{c}{Desactivados} & Evitar publicaciones auxiliares \\
+\hline
+\end{tabularx}
+\end{table}
+
+La decimación depende de la resolución de entrada. Un factor 4 en 1280$\times$720 reduce
+el costo visual, mientras que en 640$\times$480 perjudicó el seguimiento observado.
+Por ello, una entrada de 640$\times$480 en PC también utiliza factor 2. Para Raspberry
+se seleccionan 15~Hz por la mayor tasa y la menor edad de salida frontal respecto
+de la adquisición a 6~Hz. La Sección~\ref{sec:res-ajuste-parametros} presenta estas
+comparaciones, el compromiso de carga hasta mapa y la justificación de \texttt{Release}.
+La evaluación geométrica y de ocupación se presenta por separado en el Capítulo~\ref{chap:resultados}. Sus
+referencias permiten caracterizar clasificación, conservación y retiro en las escenas
+registradas, sin calibrar exactitud absoluta ni eficacia perceptual de las advertencias.
+
+\subsection{Construcción de la grilla de ocupación}
+\label{sec:impl-local-mapper}
+
+Al ejecutar con \code{use\_local\_mapper:=true}, el lanzamiento integrado
+habilita la publicación de \code{ground\_evidence} en el filtro para alimentar
+al mapeador. Las nubes de diagnóstico se habilitan por separado mediante
+\code{debug:=true}.
+
+El nodo \code{occupancy\_mapper\_node} de \texttt{local\_mapper} consume la
+nube de obstáculos, la evidencia de suelo y la odometría. La
+clase \code{OccupancyMapper}, en \code{occupancy\_mapper.cpp}, almacena los \textit{log-odds}
+en un vector contiguo de \code{float}, indexado mediante \code{ci*grid\_size+cj}.
+\code{worldToCell()} transforma coordenadas métricas a índices, y \code{updateCell()}
+acumula y satura la evidencia.
+
+La resolución y el tamaño de la Tabla~\ref{tab:impl-mapper-params} dan lugar
+a una ventana de $10\times10$~m que acompaña a la cámara. Los desplazamientos
+subcelda se acumulan. Cuando corresponde mover la ventana, \code{shift()}
+traslada el contenido en índices enteros e inicializa con cero las celdas
+entrantes. El radio de olvido acota la memoria alrededor de la posición actual.
+Con la configuración indicada se publica después de cada integración, siempre
+que haya suscriptores.
+
+Los incrementos de evidencia de esa tabla corresponden a las probabilidades
+configuradas $p_{\mathrm{occ}}=0{,}9$ y $p_{\mathrm{free}}=0{,}3$ del modelo inverso.
+Su selección y congelamiento se describen en la
+Sección~\ref{sec:exp-log-odds-calibration}.
+
+La evidencia de suelo se publica desde el \textit{callback} del filtro, tomando uno de
+cada cuatro puntos de suelo y proyectándolo al plano horizontal. Esta nube y la de
+obstáculos comparten la marca temporal de adquisición, aunque la publicación asíncrona
+puede hacer que lleguen en momentos distintos. El mapeador utiliza \texttt{ExactTime}
+para emparejarlas por esa marca. Si los datos de obstáculos se reemplazan por otros más
+recientes antes de publicarse, la nube de suelo correspondiente queda sin pareja y no
+se incorpora al mapa.
+
+Una vez reunidas ambas nubes, el nodo busca en el historial de odometría la pose del
+instante de adquisición, según la Figura~\ref{fig:metodo-sincronizacion-temporal}.
+Utiliza una muestra con la misma marca temporal o interpola posición y \textit{yaw}
+entre dos muestras que encierren ese instante. Así, la observación se sitúa con la
+pose correspondiente a su captura, aunque la cámara se haya movido durante el
+procesamiento. Los límites de historial, cola y espera se reúnen en la
+Tabla~\ref{tab:impl-mapper-params}. Si vence la espera de odometría, falta una muestra
+anterior o la separación entre muestras es excesiva, el cuadro se descarta. De este
+modo, el mapa avanza en orden temporal sin extrapolar poses ni retroceder su estado.
+
+La adaptación de odometría RGB-D lleva la posición a la convención horizontal
+interna mediante $X=-y_{\mathrm{ROS}}$ y $Z=x_{\mathrm{ROS}}$, y extrae el \textit{yaw}.
+Al decodificar las nubes, cada punto se rota y traslada con la pose resuelta para
+su sello. La representación \texttt{OccupancyGrid} se publica en \texttt{odom}.
+Su origen utiliza una rotación de $90^\circ$ en X para orientar el plano de la
+grilla sobre XZ. La serialización convierte el índice interno a \code{ci+cj*grid\_size}.
+
+\code{logOddsToNavMsg()} publica $-1$ para valores cuya magnitud es menor que
+$10^{-4}$. Para los restantes recupera la probabilidad de la
+Ecuación~\ref{eq:log-odds-prob} y redondea $100P$. Así, las celdas inicializadas o
+reinicializadas con cero son desconocidas. También puede publicarse como desconocida
+una celda observada si su evidencia acumulada queda suficientemente cerca de cero.
+Esta codificación se basa en la evidencia almacenada.
+
+Varios puntos de una observación pueden caer en la misma celda. Para evitar que su
+densidad multiplique las actualizaciones de espacio libre, el mapeador registra qué
+celdas ya recibieron esa evidencia durante el cuadro. La deduplicación de la
+Sección~\ref{sec:metodo-v2-ocupacion} se concreta mediante
+\code{occupied\_endpoints} y \code{free\_updated}, máscaras recreadas para cada
+cuadro. La primera identifica destinos ocupados. La segunda registra las celdas
+que ya recibieron evidencia libre, tanto por suelo como por trazado de rayos. Los 360
+sectores guardan el retorno más cercano. En el recorrido de Bresenham, el control
+\code{grid\_[idx] > 0.0f} protege memoria positiva antes de actualizar la celda.
+El valor interno positivo indica que la evidencia acumulada favorece ocupación y
+basta para detener un rayo. El umbral 65, en cambio, actúa sobre el valor publicado
+entre 0 y 100 y selecciona las celdas que examina el evaluador de riesgo. Una celda
+puede, por tanto, estar protegida frente al barrido sin superar el umbral de riesgo. La integración
+directa de suelo se ejecuta antes del barrido.
+
+\begin{table}[htbp]
+  \centering
+\caption[Configuración del mapeador local]{Configuración del mapeador local. La calibración física del modelo inverso de ocupación se delimita en el Capítulo~\ref{chap:resultados}.}
+  \label{tab:impl-mapper-params}
+
+  \small
+  \begin{tabular}{p{0.34\textwidth}p{0.18\textwidth}p{0.36\textwidth}}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor} & \textbf{Función} \\
+    \hline
+    \texttt{occupancy\_cell\_size\_m} & 0,10 m & Resolución \\
+    \texttt{occupancy\_grid\_size} & 100 & Celdas por lado \\
+    \texttt{occupancy\_l\_occ} & 2,197 & Evidencia ocupada \\
+    \texttt{occupancy\_l\_free} & $-0,847$ & Evidencia libre \\
+    \texttt{occupancy\_l\_min/max} & $-5/5$ & Saturación de evidencia \\
+    \texttt{occupancy\_enable\_raycasting} & \texttt{true} & Marcar espacio libre \\
+    \texttt{occupancy\_raycast\_angular\_bins} & 360 & Sectores para el primer retorno \\
+    \texttt{occupancy\_forget\_radius\_m} & 5 m & Radio de memoria local \\
+    \texttt{occupancy\_publish\_every\_n\_frames} & 1 & Publicación por cuadro \\
+    \texttt{occupancy\_odom\_max\_gap\_s} & 0,20 s & Separación máxima para interpolar \\
+    \texttt{occupancy\_odom\_wait\_s} & 0,35 s & Espera máxima con reloj monotónico \\
+    Historial de odometría & 200 muestras & Capacidad fijada en el código \\
+    Cola de observaciones & 30 pares & Capacidad fijada en el código \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+\subsection{Evaluación y fusión del riesgo contextual}
+
+Una vez actualizado el mapa, la evaluación contextual convierte su evidencia en
+advertencias que complementan la percepción frontal. El nodo de
+\texttt{spatial\_awareness} implementa la evaluación de la
+Sección~\ref{sec:metodo-v2-riesgo} mediante \textit{callbacks} de mapa, odometría y apertura,
+y un temporizador de publicación a 10~Hz. Su clase \code{RiskEvaluator} recibe
+las agrupaciones de celdas, la pose y la velocidad seleccionada. La banda contextual
+usa \code{fov\_margin\_deg=3}: para la semiapertura inicial de $45^\circ$ comienza
+en ángulos de valor absoluto mayor que $42^\circ$.
+
+La Tabla~\ref{tab:impl-awareness-params} reúne los controles que determinan
+cuándo aparece una alerta y cómo evoluciona. La banda de distancia se mide desde
+el contorno corporal. El radio también delimita el corredor de colisión. El umbral
+de movimiento evita evaluar acercamientos con velocidades casi nulas y la
+histéresis reduce cambios de estado alrededor del umbral de cierre.
+
+La velocidad se obtiene del campo \texttt{twist} de la odometría, que contiene las velocidades
+lineal y angular, y de diferencias de pose. El dato publicado se transforma al marco horizontal
+y se prefiere cuando es plausible y consistente con la derivada.
+Si la discrepancia supera el umbral, o la velocidad del campo \texttt{twist} es casi nula mientras la pose muestra
+movimiento, se utiliza la derivada. Se rechazan fuentes no finitas o por encima
+de la velocidad máxima y se suaviza la seleccionada. La validez global exige una
+fuente aceptada y recepción reciente de mapa y odometría.
+
+La vigencia responde a una pregunta temporal: si siguen llegando datos para calcular
+el contexto. No determina si la pose o la ocupación son geométricamente correctas.
+Las ventanas se calculan desde \code{last\_map\_received\_} y
+\code{last\_odom\_received\_}, usando el reloj del nodo. Expresan vigencia de
+recepción. La edad de adquisición y la calidad geométrica se evalúan por separado.
+Los consumidores de odometría no aplican el umbral de covarianza utilizado por
+el análisis diagnóstico de los experimentos.
+
+El evaluador y la fusión tienen controles temporales separados. El primero exige
+recepción reciente de mapa y odometría, con los límites de 0,40~s de la tabla. La
+fusión controla, además, cuánto tiempo lleva almacenado el mensaje de riesgo.
+\code{haptic\_grid\_generator} conserva el último mensaje contextual recibido y
+lo utiliza en \code{onGrid()} si es válido y su recepción no supera
+\code{spatial\_timeout\_s=0.75}. El \textit{callback} contextual actualiza ese estado.
+La publicación de \texttt{HapticGrid} se dispara únicamente con \texttt{DepthGrid}.
+Si vence el contexto, las siguientes grillas utilizan la percepción frontal.
+Si deja de llegar \texttt{DepthGrid}, la llegada de riesgo no produce por sí sola
+una nueva salida háptica.
+
+\begin{table}[htbp]
+  \centering
+\caption[Parámetros de conciencia espacial]{Parámetros principales de conciencia espacial.}
+  \label{tab:impl-awareness-params}
+
+  \scriptsize
+  \begin{tabular}{p{0.31\textwidth}p{0.16\textwidth}p{0.42\textwidth}}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor} & \textbf{Función} \\
+    \hline
+    \texttt{occupancy\_threshold} & 65 & Umbral de celda ocupada \\
+    \texttt{min\_cluster\_cells} & 3 & Tamaño mínimo de obstáculo \\
+    \texttt{min/max\_distance\_m} & 0,20/1,00 m & Distancia libre desde el contorno corporal \\
+    \texttt{body\_radius\_m} & 0,20 m & Radio corporal del modelo de colisión \\
+    \texttt{min\_motion\_speed\_mps} & 0,10 m/s & Movimiento mínimo para evaluar riesgo \\
+    \texttt{min\_closing\_speed\_mps} & 0,10 m/s & Activación por acercamiento \\
+    \texttt{closing\_speed\_hysteresis\_mps} & 0,03 m/s & Reducción del umbral si el canal ya está activo \\
+    \texttt{velocity\_filter\_alpha} & 0,25 & Peso de la velocidad nueva \\
+    \texttt{max\_velocity\_mps} & 3,00 m/s & Límite de plausibilidad de velocidad \\
+    \texttt{twist\_consistency\_tolerance\_mps} & 0,35 m/s & Discrepancia admisible frente a la derivada \\
+    \texttt{rear\_half\_angle\_deg} & 45 grados & Semiapertura de la región posterior \\
+    \texttt{ttc\_min/max\_s} & 0,25/2,00 s & Escala temporal de riesgo \\
+    \texttt{odom/map\_timeout\_s} & 0,40 s & Vigencia de las entradas \\
+    \texttt{publish\_rate\_hz} & 10 Hz & Frecuencia de salida \\
+    \texttt{intensity\_slew\_rate\_per\_s} & 200 & Tasa máxima mientras el canal está activo \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+La regla de máximo de la Sección~\ref{sec:metodo-v2-fusion} se aplica mediante
+\code{applyRiskToColumn()}. En una grilla de diez columnas, los valores configurados
+asignan izquierda a la columna 0, derecha a la 9 y posterior a las columnas 4 y 5,
+en todas sus filas. El \textit{callback} aumenta la intensidad de las celdas que reciben
+un riesgo contextual positivo y satura esa intensidad al intervalo $[0,100]$.
+
+\section{Adaptación de salida y comunicación serie}
+\label{sec:impl-uart}
+
+Esta etapa adapta intensidades ya calculadas al formato que espera el receptor físico.
+No vuelve a interpretar la escena ni a estimar distancias. Las tres versiones convergen
+en la misma interfaz de actuación.
+El ejecutable \code{grid\_to\_motor} de \texttt{hardware\_manager} recibe el
+\texttt{HapticGrid} de 5 filas $\times$ 10 columnas con las intensidades ya calculadas por
+\texttt{haptic\_grid\_generator}. No vuelve a aplicar la ley distancia--intensidad:
+redondea y satura cada valor finito al intervalo $[0,100]$, lo escala mediante
+\code{duty\_max}, reordena la matriz y envía una trama ASCII mediante UART.
+Una intensidad cero produce un ciclo de trabajo cero. Un valor no finito se
+convierte también en cero antes de la conversión a entero.
+La Tabla~\ref{tab:impl-uart-params} reúne la configuración del enlace.
+
+\begin{table}[htbp]
+  \centering
+\caption[Configuración del puente UART]{Configuración del puente UART.}
+  \label{tab:impl-uart-params}
+
+  \small
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor integrado} & \textbf{Función} \\
+    \hline
+    \texttt{port} & \texttt{/dev/ttyACM0} & Puerto preferido \\
+    \texttt{baud} & 115200 & Velocidad de enlace \\
+    \texttt{topic} & \texttt{/perception/haptic\_grid} & Entrada \\
+    \texttt{duty\_max} & 70 & Máximo efectivo \\
+    \texttt{send\_period\_ms} & 50 ms & Limitación de frecuencia \\
+    \texttt{expected\_rows/cols} & 5/10 & Validación dimensional \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+La trama contiene los 50 valores en el orden físico de transmisión descrito a continuación:
+
+\begin{center}
+  \texttt{M\textvisiblespace d$_0$\textvisiblespace d$_1$
+  \textvisiblespace\ldots\textvisiblespace d$_{49}$\textbackslash n}
+\end{center}
+
+Aunque \texttt{HapticGrid} utiliza orden por filas, la transmisión recorre las
+columnas de derecha a izquierda y, dentro de cada columna, de arriba hacia
+abajo. Así, el primer valor corresponde al actuador superior derecho y el último
+al inferior izquierdo. El escalado se realiza según la
+Ecuación~\eqref{eq:duty-scaling}.
+
+El puerto se configura en modo 8N1, sin paridad, sin control de flujo y en modo
+raw. Si el puerto solicitado no se encuentra disponible, el nodo prueba las
+interfaces serie habituales de Raspberry Pi y los dispositivos
+\texttt{ttyACM}. Luego reintenta la conexión cada dos segundos. Al finalizar,
+envía una trama completa de ceros antes de cerrar el descriptor.
+
+El nodo valida las dimensiones y la longitud del arreglo de intensidades antes de
+escribir. También limita el envío mediante marcas de tiempo ROS para impedir
+que una ráfaga de mensajes sature el búfer serie.
+
+El paquete incluye \code{motor\_sweep\_uart}, una prueba auxiliar que envía un
+barrido de activaciones por UART para comprobar la comunicación y la respuesta
+del \textit{hardware} de la segunda etapa. Se utilizó a lo largo de la integración con
+el sistema ejecutado en Raspberry Pi para localizar fallas: al generar comandos
+sin depender de la percepción, permitía comprobar el enlace y los actuadores,
+y distinguir sus problemas de los originados en el procesamiento del entorno.
+
+\section{Integración y ejecución}
+\label{sec:impl-ejecucion}
+
+Los componentes anteriores se reúnen en \code{nav.launch.py}, del paquete
+\texttt{nav\_bringup}. Además de seleccionar nodos y remapear tópicos, este
+lanzamiento distribuye los parámetros compartidos. El archivo
+\path{nav_bringup/config/sensor_range.yaml} centraliza los límites de percepción.
+El generador recibe el mínimo común y su máximo háptico específico, cuya función
+se distingue en la Sección~\ref{sec:impl-haptica}.
+
+Para poner en marcha cada versión con cámara en vivo se utilizan los siguientes
+comandos. Las diferencias entre sus argumentos corresponden a las capacidades
+descritas en las secciones anteriores.
+
+\begin{verbatim}
+# v0: profundidad directa
+ros2 launch nav_bringup nav.launch.py pipeline_mode:=raw
+
+# v1: nube filtrada y codificación angular
+ros2 launch nav_bringup nav.launch.py \
+  use_perception:=true pipeline_mode:=filtered
+
+# v2: filtrado, mapa local y conciencia espacial
+ros2 launch nav_bringup nav.launch.py \
+  use_perception:=true pipeline_mode:=filtered \
+  use_local_mapper:=true odom_source:=rtabmap_odom \
+  use_spatial_awareness:=true
+\end{verbatim}
+
+A partir de estas configuraciones, los argumentos de la
+Tabla~\ref{tab:impl-launch-args} permiten elegir los dispositivos de entrada y
+salida y las herramientas de observación. Así, una misma versión
+puede ejecutarse con los actuadores conectados o utilizarse para inspección y
+medición sin cambiar su cadena de percepción.
+
+\begin{table}[htbp]
+  \centering
+\caption[Argumentos auxiliares del lanzamiento del sistema]{Argumentos auxiliares de \code{nav.launch.py}.}
+  \label{tab:impl-launch-args}
+
+  \scriptsize
+  \begin{tabular}{p{0.25\textwidth}p{0.16\textwidth}p{0.48\textwidth}}
+    \hline
+    \textbf{Argumento} & \textbf{Defecto} & \textbf{Efecto} \\
+    \hline
+    \texttt{use\_realsense} & \texttt{true} & Inicia el controlador de cámara \\
+    \texttt{use\_hw} & \texttt{true} & Habilita el puente UART en el despliegue descrito \\
+    \texttt{use\_viz/use\_rviz} & \texttt{false} & Activa herramientas gráficas \\
+    \texttt{performance} & \texttt{true} & Activa acumuladores y registros temporales \\
+    \texttt{monitor\_signal} & \texttt{false} & Supervisa frecuencia, vacíos y antigüedad \\
+    \hline
+  \end{tabular}
+
+\end{table}
+
+El modo \code{pipeline\_mode:=none} deja apagados ambos codificadores y la
+generación háptica, lo que resulta útil para ejecutar únicamente cámara,
+visualización o un mapeador alimentado por nubes externas. Los componentes se protegen mediante condiciones de
+lanzamiento: por ejemplo, la conciencia espacial solo se inicia si también se
+habilita el mapeador y se selecciona la fuente RGB-D admitida por esa rama.
+
+Para reproducir una captura se deshabilita la cámara con
+\code{use\_realsense:=false} y se ejecuta \texttt{ros2 bag play}. En las mediciones,
+el lanzador experimental configura \code{use\_sim\_time=true} en los nodos y
+el reproductor aporta \code{/clock} junto con los tópicos de entrada seleccionados,
+en una sola pasada. La selección evita reinyectar salidas previas junto con las
+calculadas. Las condiciones de cada ensayo se describen en el
+Capítulo~\ref{chap:experimentos}.
+
+Los modos de color y profundidad se seleccionan mediante el archivo de configuración
+de cada plataforma. La ejecución evaluada utiliza los valores de la
+Tabla~\ref{tab:impl-perfiles-ajustados}, con visualización y \textit{hardware} desactivados.
+El Capítulo~\ref{chap:experimentos} identifica la instrumentación de cada ensayo.
+
+\section{Despliegue y herramientas de experimentación}
+\label{sec:impl-despliegue}
+
+La implementación admite ejecución en la PC de referencia y dispone de configuración para
+Raspberry Pi~5. La existencia de archivos de despliegue no acredita rendimiento sostenido:
+la factibilidad se determina con las mediciones de la Sección~\ref{sec:exp-plataformas}.
+Los perfiles y las comparaciones entre plataformas se definen en el Capítulo~\ref{chap:experimentos}.
+
+El entorno se empaqueta mediante \code{docker/Dockerfile} y archivos de Compose
+para desarrollo y ARM64. En Raspberry Pi, Compose declara el acceso a la cámara,
+al puerto UART y al directorio persistente de grabaciones. De este modo, las dependencias
+ROS y de visión quedan dentro del contenedor, mientras los datos registrados se
+conservan fuera de su ciclo de vida. El archivo
+\path{nav_bringup/scripts/nav-mapper.service} integra esta ejecución con
+\texttt{systemd}.
+
+El servicio de \texttt{systemd} permite invocar Compose con la ruta del espacio de trabajo
+y los argumentos de ejecución. La unidad declara \code{Restart=no}. Su
+instalación y habilitación permiten solicitar el arranque del sistema al iniciar
+el equipo. La configuración seleccionada recibe \code{initial\_reset=false},
+de modo que el arranque no fuerza un reinicio del dispositivo. El proceso del
+controlador se lanza con \code{respawn=true}. Son mecanismos independientes: configuración del sensor,
+relanzamiento del controlador y arranque del servicio.
+
+\subsection{Registro de sesiones}
+
+Las sesiones se registran y reproducen directamente mediante
+\texttt{ros2 bag record} y \texttt{ros2 bag play}. La selección de tópicos conserva
+las entradas necesarias para repetir la percepción y la estimación de movimiento:
+profundidad cruda y alineada, color, intrínsecos, acelerómetro, giróscopo, IMU
+unificada, extrínsecos y transformaciones estáticas. La lista y las condiciones
+de reproducción de cada ensayo se documentan en el Capítulo~\ref{chap:experimentos}.
+
+\subsection{Inspección y ajuste durante la ejecución}
+
+El registro se complementa con la inspección interactiva. Las herramientas de
+\texttt{output\_viewer} se describen en la
+Sección~\ref{sec:arq-viz}. En el montaje con Raspberry Pi, el ángulo de apertura
+se ajusta mediante el control interactivo de \texttt{output\_viewer}, que publica
+la semiapertura solicitada en \code{/perception/depth\_grid/aperture\_deg}.
+El visualizador puede ejecutarse en el equipo de visualización conectado por DDS.
+Sus argumentos de activación permiten controlar la
+carga auxiliar durante las mediciones.
+
+La Figura~\ref{fig:impl-interfaces-inspeccion} muestra ambas interfaces para una misma
+escena de la grabación. En Pygame, los valores de la grilla permiten inspeccionar
+la distribución de intensidades de la salida combinada, recibida en
+\code{/perception/haptic\_grid}, y el control superior permite ajustar la apertura.
+Los indicadores izquierdo, derecho y posterior muestran por separado las intensidades
+publicadas por \texttt{spatial\_awareness} en
+\code{/spatial\_awareness/collision\_risk}, antes de su fusión con la grilla frontal
+en las columnas asignadas a cada sector. Esta visualización permite distinguir
+el aporte del riesgo contextual de la intensidad final de la grilla. En RViz2,
+la imagen RGB permite reconocer la escena, mientras que la nube de obstáculos,
+el mapa de ocupación y la trayectoria permiten examinar su representación espacial.
+De este modo, se puede relacionar la salida lógica con los datos que la originan
+durante la inspección del sistema.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{__Imagenes/implementacion/interfaces/output_viewer.png}
+    \par\smallskip
+    \includegraphics[width=0.95\textwidth]{__Imagenes/implementacion/interfaces/rviz.png}
+    \caption[Interfaces de inspección en Pygame y RViz2]{Interfaces de inspección durante la reproducción de una misma escena.
+    Arriba, visualizador Pygame con la grilla de salida combinada, indicadores de riesgo
+    contextual previos a la fusión y control de semiapertura. Las intensidades van de 0 a 100.
+    Abajo, RViz2 con imagen RGB, nube de obstáculos, mapa de ocupación y trayectoria.
+    El color de la nube representa la coordenada vertical y los tonos del mapa
+    representan su estado de ocupación.}
+    \label{fig:impl-interfaces-inspeccion}
+\end{figure}
+
+\subsection{Pruebas y trazabilidad}
+
+Para comprobar los componentes antes de comparar su desempeño, los paquetes C++
+incluyen pruebas unitarias para proyección, alineación con
+gravedad, estimación de suelo, mapeo y evaluación de riesgo. Las herramientas
+Python incluyen verificaciones de estilo y pruebas funcionales de adaptación de odometría. La compilación y las
+pruebas se ejecutan desde la raíz del espacio de trabajo con:
+
+\begin{verbatim}
+colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+colcon test
+colcon test-result --verbose
+\end{verbatim}
+
+La configuración de CMake determina las optimizaciones del ejecutable C++.
+\code{colcon build} reutiliza la configuración del directorio de compilación.
+El comando por sí solo no identifica el nivel de optimización. Para las
+comparaciones se conserva el tipo de compilación y las opciones efectivas
+del compilador junto con la revisión y los parámetros, según el registro
+de la Sección~\ref{sec:exp-metricas}.
+
+\code{performance} activa registros por etapas en el filtro y el codificador.
+Estos emplean reloj monotónico para los tiempos de procesamiento y acumulan
+resúmenes periódicos. Con publicación asíncrona, el tiempo medido al encolar
+obstáculos no incluye toda la construcción y publicación del mensaje por el
+hilo dedicado a la publicación. La instrumentación de recepción y disponibilidad de salida,
+las distribuciones por cuadro y el costo de cada proceso se especifican en
+el Capítulo~\ref{chap:experimentos}.
+
+Con estas herramientas, cada ejecución puede vincularse con una revisión del
+código, una configuración y un conjunto de entradas. Esa identificación conecta
+la implementación descrita con las mediciones del Capítulo~\ref{chap:experimentos} y permite
+interpretar sus resultados en las condiciones en que fueron obtenidos.

@@ -107,10 +107,12 @@ qué parámetros, mientras que la lógica de procesamiento permanece en los paqu
 El paquete \texttt{output\_viewer} agrupa componentes auxiliares desacoplados del procesamiento
 principal mediante tópicos ROS~2. Por ello pueden ejecutarse de forma opcional en el equipo de
 cómputo principal o en una computadora conectada a la misma red DDS. El nodo
-\code{depth\_grid\_heatmap} representa la distribución espacial de intensidades y el estado de las
-celdas de \code{/perception/haptic\_grid}, como matriz o como proyección del campo frontal, y puede
-incorporar los indicadores de riesgo lateral y posterior de
-\code{/spatial\_awareness/collision\_risk}. El ángulo de apertura del codificador se ajusta
+\code{depth\_grid\_heatmap} representa las intensidades de la salida combinada de
+\code{/perception/haptic\_grid}, como matriz o como proyección del campo frontal.
+Además, muestra por separado los indicadores de riesgo izquierdo, derecho y posterior
+recibidos en \code{/spatial\_awareness/collision\_risk}. Estos indicadores corresponden
+al aporte de \texttt{spatial\_awareness} previo a su fusión con la grilla frontal,
+lo que permite distinguir el aporte contextual de la salida combinada. El ángulo de apertura del codificador se ajusta
 desde su control interactivo, también en el montaje con Raspberry Pi. Esta es la única
 interacción del paquete que puede modificar la configuración del flujo de percepción.
 
@@ -120,26 +122,28 @@ profundidad, nube de obstáculos y grilla. El nodo \code{odometry\_path} transfo
 una trayectoria acumulada, mientras que la configuración provista para RViz2 integra nubes
 intermedias, marcos de referencia, mapa, trayectoria e imagen de la cámara. Estas interfaces
 permiten localizar degradaciones entre etapas y pueden deshabilitarse durante la ejecución sin
-interrumpir la generación del comando háptico.
+interrumpir la generación del comando háptico. La
+Figura~\ref{fig:impl-interfaces-inspeccion} muestra las interfaces de Pygame y RViz2
+durante la reproducción de una grabación.
 
 \subsection{Adquisición y adaptación de tópicos}
 \label{sec:arq-sensor}
 
-En \code{nav.launch.py} se inicia el controlador del paquete \code{realsense2\_camera}
-mediante su ejecutable \code{realsense2\_camera\_node}.
+El archivo \code{nav.launch.py} inicia el controlador del paquete
+\code{realsense2\_camera} mediante el ejecutable \code{realsense2\_camera\_node}.
+Este controlador publica las imágenes, los parámetros intrínsecos y las mediciones
+inerciales bajo el prefijo \code{/camera/camera/}, abreviado como \code{RS/} en lo
+que sigue. La Tabla~\ref{tab:realsense-plataformas} identifica las versiones de las
+bibliotecas de adquisición utilizadas en los contenedores de la PC de desarrollo
+y de Raspberry Pi~5.
 
-El prefijo de los tópicos del sensor es \code{/camera/camera/}, abreviado como
-\code{RS/} en lo que sigue.
-
-En esta interfaz conviene distinguir entre nombre de tópico y tipo de mensaje: por
-ejemplo, \code{RS/depth/image\_rect\_raw}, \code{RS/color/image\_raw} y
-\code{RS/aligned\_depth\_to\_color/image\_raw} son tópicos de imagen, todos transportados con
-tipo \code{sensor\_msgs/Image}, mientras que \code{RS/depth/camera\_info} y
-\code{RS/color/camera\_info} son tópicos distintos que publican parámetros intrínsecos con tipo
-\code{sensor\_msgs/CameraInfo}. De forma análoga, las mediciones inerciales llegan por tópicos
-específicos del controlador y utilizan \code{sensor\_msgs/Imu} como tipo de mensaje.
-La Tabla~\ref{tab:realsense-plataformas} identifica las versiones de las bibliotecas de adquisición
-utilizadas en los contenedores de la PC de desarrollo y de Raspberry Pi~5.
+Cada tópico identifica una fuente de datos, mientras que el tipo de mensaje define
+cómo se organiza su contenido. Por ejemplo, \code{RS/depth/image\_rect\_raw},
+\code{RS/color/image\_raw} y \code{RS/aligned\_depth\_to\_color/image\_raw} transportan
+imágenes mediante mensajes de tipo \code{sensor\_msgs/Image}. Los tópicos
+\code{RS/depth/camera\_info} y \code{RS/color/camera\_info} publican los parámetros
+intrínsecos mediante \code{sensor\_msgs/CameraInfo}, mientras que los tópicos de
+mediciones inerciales utilizan \code{sensor\_msgs/Imu}.
 
 Cada nodo se suscribe mediante un nombre local, independiente del controlador (por ejemplo,
 \code{depth/image}, \code{accel} o \code{rgb/image}), y los archivos de lanzamiento remapean ese
