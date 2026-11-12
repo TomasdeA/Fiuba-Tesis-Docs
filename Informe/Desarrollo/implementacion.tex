@@ -285,7 +285,18 @@ cada valor.
 \end{table}
 
 El procedimiento de la Figura~\ref{fig:metodo-flujo-estimador-suelo} se ejecuta en
-\code{GroundEstimator::estimate}. La función \code{stage6\_refine} requiere al menos
+\code{GroundEstimator::estimate}. Los prefijos \code{stage1} a \code{stage7}
+corresponden a las etapas de la Sección~\ref{sec:metodo-v1-suelo}:
+\code{stage1\_diagnostics} obtiene las estadísticas de la nube,
+\code{stage2\_voxel\_sample} prepara el muestreo opcional y
+\code{stage3\_adaptive\_tolerance} calcula la tolerancia automática.
+La búsqueda, validación, refinamiento y clasificación se implementan en
+\code{stage4\_ransac}, \code{stage5\_validate}, \code{stage6\_refine} y
+\code{stage7\_classify}, respectivamente. La octava etapa, correspondiente al registro de
+rendimiento, está integrada en la función coordinadora y no dispone de una función
+\code{stage8} independiente.
+
+La función \code{stage6\_refine} requiere al menos
 tres \textit{inliers} para sustituir el plano recibido y lo conserva si el ajuste por mínimos cuadrados
 no entrega un plano válido. La validación geométrica se realiza en \code{stage5\_validate}.
 Para un candidato nuevo, esta función se aplica antes del refinamiento y después solo se

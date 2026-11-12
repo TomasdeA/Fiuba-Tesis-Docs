@@ -227,6 +227,34 @@ combina una banda candidata, tolerancia dependiente del ruido, RANSAC y validaci
 fundamentos de estas operaciones se presentan en la Sección~\ref{sec:mt-ground-detection}.
 
 
+El estimador se organiza en ocho etapas que separan la preparación de los datos, la
+estimación del plano y la clasificación de los puntos. Esta división permite identificar la función de cada
+operación y su relación con las siguientes:
+\begin{enumerate}
+  \item \textbf{Diagnóstico de la nube.} Se calculan estadísticas de separación entre vecinos
+    para obtener una estimación de ruido que permita ajustar la tolerancia.
+  \item \textbf{Preparación por vóxeles.} Se dispone de un muestreo que representa los puntos
+    de cada vóxel mediante su centroide. En la configuración utilizada está desactivado,
+    por lo que esta etapa conserva la nube de entrada.
+  \item \textbf{Selección de tolerancia.} Se determina un umbral acotado a partir del
+    diagnóstico, salvo que se haya configurado un valor fijo. La tolerancia obtenida se utiliza
+    como referencia para la búsqueda y la clasificación.
+  \item \textbf{Búsqueda mediante RANSAC.} Se prioriza una banda de candidatos a suelo y,
+    cuando es necesario, se amplía la búsqueda a los puntos de la región inferior.
+  \item \textbf{Validación geométrica.} Se comprueba que el plano tenga calidad e
+    inclinación compatibles con el suelo.
+  \item \textbf{Refinamiento.} Se ajusta el plano por mínimos cuadrados utilizando sus
+    \textit{inliers} en la nube original.
+  \item \textbf{Clasificación de puntos.} Se separan suelo, obstáculos y región superior
+    excluida mediante el plano aceptado y las restricciones de altura.
+  \item \textbf{Registro de rendimiento.} Se reúnen tiempos de procesamiento y cantidades
+    de puntos para caracterizar la ejecución.
+\end{enumerate}
+La selección de la banda inferior, los criterios de clasificación y la reutilización temporal
+del plano responden a las condiciones de este sistema. La numeración identifica las
+operaciones del estimador, mientras que el orden efectivo
+depende de si se busca un plano nuevo o se revalida uno anterior, como se detalla a continuación.
+
 Cuando la cámara apunta al frente, el suelo puede ocupar una fracción pequeña de la nube.
 Una métrica de calidad respecto del total de puntos penalizaría escenas donde el piso es
 visible solo en una banda inferior. Para resolverlo se restringe el muestreo a una banda
