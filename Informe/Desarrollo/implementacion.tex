@@ -839,6 +839,27 @@ se lanza con \code{respawn=true} para permitir su relanzamiento. Así, el arranq
 del servicio, el reinicio del dispositivo y el relanzamiento del controlador
 se gestionan mediante mecanismos independientes.
 
+\subsection{Adaptación de la adquisición en Raspberry Pi~5}
+\label{sec:impl-realsense-raspi}
+
+La configuración de adquisición de Raspberry Pi~5 requirió una adaptación del anfitrión.
+El despliegue inicial utilizaba \texttt{librealsense2}~2.57.6 compilado con
+\texttt{FORCE\_RSUSB\_BACKEND=ON}, que gestiona el acceso USB en espacio de usuario
+\cite{RealSenseBuildConfiguration}. Para mejorar la frecuencia de imágenes y conservar la
+IMU se migró a los controladores de Linux. La PC ya disponía del soporte HID para sensores,
+mientras que en Pi fue necesario recompilar el núcleo del sistema operativo como \texttt{6.12.95-realsense} e incorporar
+\texttt{hid\_sensor\_hub}, \texttt{hid\_sensor\_accel\_3d},
+\texttt{hid\_sensor\_gyro\_3d}, soporte HID personalizado y dependencias IIO.
+
+En la configuración resultante, \texttt{uvcvideo} proporciona las imágenes, mientras que HID
+(\emph{Human Interface Device}) e IIO (\emph{Industrial I/O}) permiten acceder a las
+mediciones inerciales por la misma conexión USB \cite{LinuxHIDSensors,RealSenseLinuxHID}.
+El servicio carga \texttt{uvcvideo} antes de crear el contenedor y habilita el acceso a los
+dispositivos y la escritura en \texttt{/sys} necesaria para activar los canales inerciales.
+
+Las versiones utilizadas y la comprobación de adquisición simultánea se documentan en la
+Sección~\ref{sec:exp-realsense-raspi}.
+
 \subsection{Registro de sesiones}
 
 Las sesiones se registran y reproducen directamente mediante
