@@ -18,10 +18,9 @@ definido en la Sección~\ref{sec:intro-alcance}. Los detalles del despliegue se 
 Capítulo~\ref{chap:implementacion}. El desempeño y las restricciones de cada versión en ambas
 plataformas se analizan en el Capítulo~\ref{chap:resultados}.
 
-Las figuras utilizan las escenas de ensayo cuyo protocolo se presenta en el
-Capítulo~\ref{chap:experimentos}. En la nomenclatura utilizada, E seguido de un número identifica
-la escena de ensayo, y las letras añadidas identifican configuraciones de esa escena, no versiones
-del algoritmo. Por ejemplo, E1-A designa la configuración A de la escena E1. Cuando se compara una
+Las figuras utilizan los experimentos E1--E4, definidos en la Sección~\ref{sec:exp-organizacion}.
+Las letras añadidas identifican condiciones dentro de cada experimento, no versiones
+del algoritmo. Por ejemplo, E1-A designa la condición inicial multirrango de E1. Cuando se compara una
 alternativa de procesamiento, se conserva el mismo fotograma o tramo temporal para atribuir el
 cambio al método y no al entorno.
 
@@ -63,6 +62,7 @@ representación pueda atribuirse al método y no a una disposición diferente de
 
 \begin{figure}[htbp]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/reduccion_v0_R01_fase_inicial/generar_reduccion_v0_R01.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/reduccion_v0_R01_fase_inicial/salida/reduccion_v0_R01_fase_inicial.png}
   \caption[Reducción v0 de E1-A]{Reducción v0 de E1-A. A: mínimo próximo a $z_{\min}$. B: distancia intermedia. C: muestras superiores a $z_{\max}$, sin evidencia publicada. Abajo: intensidad lógica.}
   \label{fig:metodo-reduccion-v0-casos-limite}
@@ -115,6 +115,7 @@ en orden las decisiones que producen esta salida.
 
 \begin{figure}[htbp]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/reduccion_v1_R01_fase_inicial/generar_reduccion_v1_R01.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/reduccion_v1_R01_fase_inicial/salida/reduccion_v1_R01_fase_inicial.png}
   \caption[Reducción v1 de E1-A]{Salida v1 sobre el mismo instante de E1-A: nube de obstáculos alineada, \texttt{DepthGrid} angular e intensidad lógica. Las celdas sin obstáculos se muestran en blanco.}
   \label{fig:metodo-reduccion-v1-filtrado}
@@ -171,6 +172,7 @@ fotograma no se observaron mediciones positivas inferiores a $z_{\min}$.
 
 \begin{figure}[H]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/candidatos_geometricos_v1_R01/generar_candidatos_v1_R01.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/candidatos_geometricos_v1_R01/salida/candidatos_geometricos_v1_R01_fase4.png}
   \caption[Preparación de mediciones en v0 y v1]{Control de rango común en E1-D y recorridos posteriores: reducción en regiones de imagen para v0 y procesamiento geométrico para v1.}
   \label{fig:metodo-candidatos-v1-R01}
@@ -212,6 +214,7 @@ proyectado no equivale a una nueva descomposición de Euler del cuaternión conj
 
 \begin{figure}[H]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/alineacion_gravedad_R01/generar_alineacion_gravedad_R01.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/alineacion_gravedad_R01/salida/alineacion_gravedad_R01_fase8_planos.png}
   \caption[Alineación gravitacional y plano de suelo]{Alineación de E1-G. Los mismos \textit{inliers} se muestran antes y después de la rotación. Gris: contexto. Línea negra: plano ajustado. Punto negro: cámara. Flechas azules: eje óptico $Z$. Eje rojo: $X$ físico. Las vistas laterales y frontales muestran \textit{pitch} y \textit{roll}.}
   \label{fig:metodo-gravity-alignment}
@@ -443,6 +446,7 @@ los sectores angulares y las bandas verticales que producen el contrato de grill
 
 \begin{figure}[H]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/codificacion_angular/generar_codificacion_angular.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/codificacion_angular/salida/codificacion_angular.png}
   \caption[Codificación angular y vertical de la nube en v1]{Codificación angular y vertical de una nube en una \texttt{DepthGrid} de
   5 filas por 10 columnas.}
@@ -496,6 +500,7 @@ y la gestión del búfer se documentan en el Capítulo~\ref{chap:implementacion}
 
 \begin{figure}[H]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/sincronizacion_temporal/generar_sincronizacion_temporal.py
   \includegraphics[width=0.86\textwidth]{__Graficos/metodo/sincronizacion_temporal/salida/sincronizacion_temporal.png}
   \caption[Asociación temporal pose--nube]{Interpolación entre $o_3$ y $o_4$ para transformar la observación con una pose correspondiente a su sello.}
   \label{fig:metodo-sincronizacion-temporal}
@@ -543,6 +548,7 @@ las naranjas son el aporte exclusivo del trazado de rayos y las rojas son destin
 
 \begin{figure}[H]
   \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/evidencia_ocupada_libre/generar_evidencia_R01.py
   \includegraphics[width=\textwidth]{__Graficos/metodo/evidencia_ocupada_libre/salida/evidencia_ocupada_libre_R01.png}
   \caption[Evidencia ocupada y libre]{Profundidad, clasificación 3D y evidencia 2D. Arriba: E1-C, con espacio libre por rayos. Abajo: E1-G, con suelo observado detrás de la estructura.}
   \label{fig:metodo-evidencia-ocupada-libre}
@@ -615,6 +621,7 @@ $X\simeq\SI{-7}{\metre}$ y el final del recorrido.
 
 \begin{figure}[H]
 \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/riesgo_R03/generar_ventana.py
 \includegraphics[width=\textwidth]{__Graficos/metodo/riesgo_R03/salida/ventana_trayectoria.png}
 \caption[Trayectoria y ventana local]{Mapa acumulado y ventanas locales con ejes y escala comunes. La línea verde muestra la trayectoria y los cuadrados delimitan la ventana.}
 \label{fig:metodo-ventana-trayectoria}
@@ -703,6 +710,7 @@ y aumenta las columnas centrales de \texttt{HapticGrid}.
 
 \begin{figure}[H]
 \centering
+% Generación (desde la raíz de Tesis): docs/Informe/__Graficos/metodo/riesgo_R03/generar_trazabilidad.py
 \includegraphics[width=\textwidth]{__Graficos/metodo/riesgo_R03/salida/trazabilidad_observacion.png}
 \caption[Trazabilidad hasta memoria y salida]{Correspondencia entre píxel, nube, grilla, memoria y salida lógica. El contorno magenta vincula las representaciones y los bordes naranjas señalan el aporte contextual.}
 \label{fig:metodo-trazabilidad-observacion}

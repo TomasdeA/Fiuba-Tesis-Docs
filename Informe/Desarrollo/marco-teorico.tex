@@ -89,6 +89,7 @@ píxeles en la Ecuación~\ref{eq:stereo-depth}, se utiliza su valor calibrado ta
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/estereo_disparidad/generar_estereo_disparidad.py
   \includegraphics[width=0.72\textwidth]{__Graficos/marco_teorico/estereo_disparidad/salida/estereo_disparidad.png}
   \caption[Geometría estéreo rectificada y disparidad]{Geometría estéreo rectificada. Un mismo punto se proyecta en las coordenadas
   horizontales $u_L$ y $u_R$ de los planos virtuales de imagen. Su diferencia define la
@@ -211,7 +212,7 @@ continuos. Las órdenes puntuales, como iniciar o detener una grabación, se aju
 servicio.
 
 El tipo del mensaje define la estructura y las unidades de la información intercambiada. Los tipos
-estándar permiten integrar controladores y herramientas existentes, mientras que los mensajes propios
+estándar permiten integrar \textit{drivers} y herramientas existentes, mientras que los mensajes propios
 expresan contratos específicos del sistema. En ambos casos, una interfaz explícita evita que el
 significado de cada campo dependa de acuerdos implícitos entre productor y consumidor.
 
@@ -346,6 +347,7 @@ el mensaje \texttt{DepthGrid} publicado.
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/reduccion_depth_grid/generar_reduccion_depth_grid.py
   \includegraphics[width=\textwidth]{__Graficos/marco_teorico/reduccion_depth_grid/salida/reduccion_depth_grid.png}
   \caption[Reducción espacial de profundidad a grilla en v0]{Reducción espacial de una imagen de profundidad de $1280\times720$ píxeles a una
   \texttt{DepthGrid} de 5 filas por 10 columnas. La captura proviene de la ejecución de v0.}
@@ -385,6 +387,7 @@ en la Figura~\ref{fig:metodo-codificacion-angular} del Capítulo~\ref{chap:metod
 
 \begin{figure}[htbp]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/codificacion_angular_geometrica/generar_codificacion_angular_geometrica.py
   \includegraphics[width=\textwidth]{__Graficos/marco_teorico/codificacion_angular_geometrica/salida/codificacion_angular_geometrica.png}
   \caption[Codificación angular y vertical]{Asignación de un punto por ángulo lateral y altura, con distancia radial mínima por celda.}
   \label{fig:mt-codificacion-angular-geometrica}
@@ -437,6 +440,7 @@ matemáticas de la función.
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/distancia_intensidad/generar_distancia_intensidad.py
   \includegraphics[width=0.92\textwidth]{__Graficos/marco_teorico/distancia_intensidad/salida/distancia_intensidad.png}
   \caption[Conversión de distancia a intensidad lógica]{Conversión lineal, invertida y saturada de distancia mínima válida a intensidad
   lógica, distinguiendo el rango de percepción del rango que produce estimulación.}
@@ -494,6 +498,7 @@ apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En e
   \centering
   \begin{minipage}[b]{0.32\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll_30.png}
     \subcaption{\textit{Roll} $=30^\circ$: rotación alrededor de $z$.}
     \label{fig:cam-roll-30}
@@ -501,6 +506,7 @@ apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En e
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_n30.png}
     \subcaption{\textit{Pitch} $=-30^\circ$: rotación alrededor de $x$.}
     \label{fig:cam-pitch-30}
@@ -508,6 +514,7 @@ apunta hacia la derecha de la imagen, $y$ hacia abajo y $z$ hacia adelante. En e
   \hfill
   \begin{minipage}[b]{0.32\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/yaw_30.png}
     \subcaption{\textit{Yaw} $=30^\circ$: rotación alrededor de $y$.}
     \label{fig:cam-yaw-30}
@@ -532,6 +539,7 @@ casi verticalmente hacia abajo.
 
 \begin{figure}[ht]
   \centering
+% Generación: develop/simulation/camera_viz/render.py
   \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/pitch_n90.png}
   \caption[Singularidad \emph{gimbal lock} de los ángulos de Euler]{Singularidad \emph{gimbal lock}
     : con \textit{pitch} $=-90^\circ$ la cámara apunta verticalmente hacia abajo y los ejes de
@@ -562,6 +570,7 @@ misma orientación física.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/roll30_pitch_n25.png}
     \subcaption{\textit{Roll} y \textit{pitch} compuestos en un único cuaternión.}
     \label{fig:cam-quat-composed}
@@ -569,6 +578,7 @@ misma orientación física.
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/gimbal_lock_ambiguous.png}
     \subcaption{Orientación en la singularidad de Euler.}
     \label{fig:cam-quat-gimbal-ambiguous}
@@ -591,12 +601,13 @@ Figura~\ref{fig:cam-horizontal}.
 Un acelerómetro no mide directamente la aceleración cinemática del sensor, sino la
 \emph{fuerza específica}: la diferencia entre esa aceleración y la gravedad, expresada en el
 marco del instrumento. Por eso, aun en reposo entrega una señal de módulo cercano a $g$ y su
-signo depende de la convención de ejes y del controlador. Cuando el sensor además se traslada o vibra,
+signo depende de la convención de ejes y del \textit{driver}. Cuando el sensor además se traslada o vibra,
 la medición combina la referencia gravitatoria buscada con aceleraciones dinámicas. Separar
 ambas contribuciones a partir de una única muestra no es posible.
 
 \begin{figure}[ht]
   \centering
+% Generación: develop/simulation/camera_viz/render.py
   \includegraphics[width=0.45\textwidth]{__Imagenes/local_mapper/horizontal.png}
   \caption[Cámara D435i en posición horizontal]{Cámara D435i en posición horizontal. El acelerómetro mide $(0,-g,0)$ en la
     convención óptica usada por la cadena de procesamiento.}
@@ -630,6 +641,7 @@ forma explícita.
   \centering
   \begin{minipage}[b]{0.48\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/horizontal.png}
     \subcaption{Caso identidad: $\hat{\mathbf{a}}=\hat{\mathbf{b}}$.}
     \label{fig:rot-min-identity}
@@ -637,6 +649,7 @@ forma explícita.
   \hfill
   \begin{minipage}[b]{0.48\textwidth}
     \centering
+% Generación: develop/simulation/camera_viz/render.py
     \includegraphics[width=\textwidth]{__Imagenes/local_mapper/pitch_180.png}
     \subcaption{Caso antiparalelo: $\hat{\mathbf{a}}=-\hat{\mathbf{b}}$.}
     \label{fig:rot-min-antiparallel}
@@ -735,6 +748,7 @@ idea sobre un corte bidimensional, usando la convención geométrica adoptada en
 
 \begin{figure}[ht]
   \centering
+% Generación: develop/simulation/ransac_figures/render.py
   \includegraphics[width=0.88\textwidth]{__Imagenes/mapeo/ransac/ransac_plano_inliers_2d.png}
   \caption[Ajuste de plano mediante RANSAC]{Hipótesis de plano e \emph{inliers} dentro de la tolerancia $\varepsilon$, en un corte bidimensional. Elaboración propia.}
   \label{fig:mt-ransac-plano-inliers}
@@ -822,8 +836,8 @@ completo de cierre de lazo y optimización global.
 \subsubsection{Filtro de Madgwick para orientación IMU}
 
 En v2, Madgwick estima una orientación filtrada a partir del acelerómetro y el giróscopo.
-La IMU unificada del sensor aporta esas mediciones. Su publicación por el controlador no equivale
-por sí misma a una estimación de orientación. Las conexiones entre controlador, filtro y odometría
+La IMU unificada del sensor aporta esas mediciones. Su publicación por el \textit{driver} no equivale
+por sí misma a una estimación de orientación. Las conexiones entre \textit{driver}, filtro y odometría
 se documentan en la Sección~\ref{sec:arq-sensor}.
 
 El problema es que ninguna de las dos mediciones inerciales resuelve por sí sola la orientación
@@ -1072,6 +1086,7 @@ espacio libre.
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/ejemplo_log_odds/generar_ejemplo_log_odds.py
   \includegraphics[width=0.78\textwidth]{__Graficos/marco_teorico/ejemplo_log_odds/salida/ejemplo_log_odds.png}
   \caption[Evolución del \textit{log-odds} y valor de ocupación publicado]{Evolución del \textit{log-odds} de una celda inicialmente desconocida y conversión de cada
   estado al valor publicado en \texttt{OccupancyGrid.data[i]}, utilizando la configuración
@@ -1108,6 +1123,7 @@ real, no en un punto artificial ubicado en el límite del rango.
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/bresenham_rayos/generar_bresenham_rayos.py
   \includegraphics[width=0.95\textwidth]{__Graficos/marco_teorico/bresenham_rayos/salida/bresenham_rayos.png}
   \caption[Trazado de rayos con Bresenham]{Rayos de Bresenham hasta un retorno ocupado o libre. Las celdas verdes reciben evidencia libre y la roja, ocupada.}
   \label{fig:mt-bresenham-rayos}
@@ -1210,6 +1226,7 @@ resultado experimental.
 
 \begin{figure}[H]
   \centering
+% Generación: docs/Informe/__Graficos/marco_teorico/riesgo_ttc/generar_riesgo_ttc.py
   \includegraphics[width=0.96\textwidth]{__Graficos/marco_teorico/riesgo_ttc/salida/riesgo_ttc.png}
   \caption[Geometría del riesgo contextual]{Corredor corporal, velocidad de cierre y tiempo hasta colisión para un obstáculo fuera del campo frontal.}
   \label{fig:mt-riesgo-ttc}

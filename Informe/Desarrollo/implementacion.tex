@@ -81,6 +81,9 @@ proceden de \path{nav_bringup/config/sensor_range.yaml}, donde se definen como
     \hline
   \end{tabular}
   \caption[Parámetros del codificador directo]{Parámetros operativos del codificador directo.}
+% Implementación y lanzamiento: develop/nav_mapper/src/depth_grid_encoder/src/depth_to_matrix_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/depth_grid_encoder/config/depth_to_matrix.yaml
   \label{tab:impl-v0-params}
 \end{table}
 
@@ -113,6 +116,7 @@ Los parámetros \code{z\_min\_m} y \code{z\_max\_m} de
 \path{haptic_grid_generator/config/params.yaml}. Aunque sus nombres coinciden con
 los del codificador, aquí fijan los extremos de la conversión distancia--intensidad
 de la Tabla~\ref{tab:impl-haptica-rango}. En el lanzamiento integrado,
+% Script mencionado: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
 \path{nav_bringup/launch/nav.launch.py} asigna al límite inferior el valor común
 \code{depth\_min\_m} y fija el superior explícitamente en 3,00~m, sustituyendo los
 valores del YAML para ese lanzamiento.
@@ -120,6 +124,9 @@ valores del YAML para ese lanzamiento.
 \begin{table}[htbp]
   \centering
 \caption[Parámetros de conversión frontal a intensidad]{Parámetros de conversión de distancia a intensidad frontal en el generador háptico.}
+% Implementación y lanzamiento: develop/nav_mapper/src/haptic_grid_generator/src/haptic_grid_generator_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/haptic_grid_generator/config/params.yaml
   \label{tab:impl-haptica-rango}
 
   \small
@@ -172,6 +179,9 @@ la altura filtrada de cámara, que también alimenta al codificador en v1.
 \begin{table}[htbp]
   \centering
 \caption[Configuración del filtro geométrico y del seguimiento de altura]{Configuración del filtro geométrico y del seguimiento de altura.}
+% Implementación y lanzamiento: develop/nav_mapper/src/depth_obstacle_filter/src/depth_obstacle_filter_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/depth_obstacle_filter/config/params.yaml
   \label{tab:impl-filter-params}
 
   \scriptsize
@@ -271,6 +281,9 @@ esa evaluación, sin una optimización individual de cada valor.
   \centering
 \caption[Valores internos del filtrado inercial y la estimación de suelo]{Valores internos del filtrado inercial y la estimación de suelo.
   Permanecen fijados en el código de la implementación descrita.}
+% Implementación: develop/nav_mapper/src/depth_obstacle_filter/src/ground_estimator.cpp
+% Implementación: develop/nav_mapper/src/depth_obstacle_filter/include/depth_obstacle_filter/ground_estimator.hpp
+% Implementación: develop/nav_mapper/src/depth_obstacle_filter/src/gravity_aligner.cpp
   \label{tab:impl-geometria-interna}
 
   \scriptsize
@@ -382,6 +395,9 @@ política de retención que determinan la representación publicada.
 \begin{table}[htbp]
   \centering
 \caption[Configuración del codificador de obstáculos]{Configuración del codificador de obstáculos.}
+% Implementación y lanzamiento: develop/nav_mapper/src/depth_grid_encoder/src/obstacle_grid_encoder_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/depth_grid_encoder/config/obstacle_grid_encoder.yaml
   \label{tab:impl-angular-params}
 
   \scriptsize
@@ -417,7 +433,7 @@ evidencia entre cuadros. Para obtener esa pose, esta configuración inicia la
 odometría RGB-D de RTAB-Map y el filtro Madgwick que aporta una orientación IMU
 a dicha odometría. Las políticas de memoria y riesgo se desarrollan en la Sección~\ref{sec:metodo-v2}.
 
-La entrada RGB-D utiliza profundidad alineada con color. El controlador habilita acelerómetro
+La entrada RGB-D utiliza profundidad alineada con color. El \textit{driver} habilita acelerómetro
 y giróscopo y fija \code{unite\_imu\_method:=1} para publicar la IMU unificada en
 \path{/camera/camera/imu}. El filtro Madgwick consume esta entrada y trabaja sin magnetómetro en el
 marco ENU (\textit{East--North--Up}, este--norte--arriba), con \code{gain=0.01} y
@@ -451,6 +467,9 @@ junto con los parámetros geométricos y de riesgo descritos en este capítulo.
 \begin{table}[!htb]
 \centering
 \caption[Configuración de odometría y ejecución por plataforma]{Configuración de odometría y ejecución por plataforma. Las celdas compartidas indican valores comunes. En PC se caracterizó la entrada mediante grabaciones. En Raspberry se comprobó además la adquisición nativa con el perfil indicado.}
+% Configuración: develop/nav_mapper/src/nav_bringup/config/pc.yaml
+% Configuración: develop/nav_mapper/src/nav_bringup/config/raspberry.yaml
+% Configuración: develop/nav_mapper/src/nav_bringup/config/rtabmap_odometry.yaml
 \label{tab:impl-perfiles-ajustados}
 \small
 \begin{tabularx}{\textwidth}{p{0.27\textwidth}ccX}
@@ -568,6 +587,9 @@ directa de suelo se ejecuta antes del barrido.
 \begin{table}[htbp]
   \centering
 \caption[Configuración del mapeador local]{Configuración del mapeador local. La calibración física del modelo inverso de ocupación se delimita en el Capítulo~\ref{chap:resultados}.}
+% Implementación y lanzamiento: develop/nav_mapper/src/local_mapper/src/occupancy_mapper_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/local_mapper/config/params.yaml
   \label{tab:impl-mapper-params}
 
   \small
@@ -640,6 +662,9 @@ la recepción de riesgo no produce por sí sola una nueva salida háptica.
 \begin{table}[htbp]
   \centering
 \caption[Parámetros de conciencia espacial]{Parámetros principales de conciencia espacial.}
+% Implementación y lanzamiento: develop/nav_mapper/src/spatial_awareness/src/spatial_awareness_node.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
+% Configuración: develop/nav_mapper/src/spatial_awareness/config/params.yaml
   \label{tab:impl-awareness-params}
 
   \scriptsize
@@ -690,6 +715,8 @@ La Tabla~\ref{tab:impl-uart-params} reúne la configuración del enlace.
 \begin{table}[htbp]
   \centering
 \caption[Configuración del puente UART]{Configuración del puente UART.}
+% Implementación y lanzamiento: develop/nav_mapper/src/hardware_manager/src/grid_to_motor.cpp
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
   \label{tab:impl-uart-params}
 
   \small
@@ -741,6 +768,7 @@ y distinguir sus problemas de los originados en el procesamiento del entorno.
 \section{Integración y ejecución}
 \label{sec:impl-ejecucion}
 
+% Script mencionado: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
 Los componentes anteriores se reúnen en \code{nav.launch.py}, del paquete
 \texttt{nav\_bringup}. Además de seleccionar nodos y remapear tópicos, este
 lanzamiento distribuye los parámetros compartidos, incluidos los límites de percepción
@@ -775,7 +803,9 @@ medición sin cambiar su cadena de percepción.
 
 \begin{table}[htbp]
   \centering
+% Script mencionado: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
 \caption[Argumentos auxiliares del lanzamiento del sistema]{Argumentos auxiliares de \code{nav.launch.py}.}
+% Implementación y lanzamiento: develop/nav_mapper/src/nav_bringup/launch/nav.launch.py
   \label{tab:impl-launch-args}
 
   \scriptsize
@@ -783,7 +813,7 @@ medición sin cambiar su cadena de percepción.
     \hline
     \textbf{Argumento} & \textbf{Defecto} & \textbf{Efecto} \\
     \hline
-    \texttt{use\_realsense} & \texttt{true} & Inicia el controlador de cámara \\
+    \texttt{use\_realsense} & \texttt{true} & Inicia el \textit{driver} de cámara \\
     \texttt{use\_hw} & \texttt{true} & Habilita el puente UART en el despliegue descrito \\
     \texttt{use\_viz/use\_rviz} & \texttt{false} & Activa herramientas gráficas \\
     \texttt{performance} & \texttt{true} & Activa acumuladores y registros temporales \\
@@ -834,19 +864,20 @@ y los argumentos de ejecución. Su instalación y habilitación permiten solicit
 el arranque del sistema al iniciar el equipo, aunque la unidad declara
 \code{Restart=no} y no reinicia automáticamente el servicio. Por separado, la
 configuración del sensor recibe \code{initial\_reset=false}, para evitar que el
-arranque fuerce un reinicio del dispositivo, mientras que el proceso del controlador
+arranque fuerce un reinicio del dispositivo, mientras que el proceso del \textit{driver}
 se lanza con \code{respawn=true} para permitir su relanzamiento. Así, el arranque
-del servicio, el reinicio del dispositivo y el relanzamiento del controlador
+del servicio, el reinicio del dispositivo y el relanzamiento del \textit{driver}
 se gestionan mediante mecanismos independientes.
 
 \subsection{Adaptación de la adquisición en Raspberry Pi~5}
 \label{sec:impl-realsense-raspi}
 
-La configuración de adquisición de Raspberry Pi~5 requirió una adaptación del anfitrión.
+La configuración de adquisición de Raspberry Pi~5 requirió adaptar el sistema del
+\textit{host}, es decir, el equipo donde se ejecuta el contenedor Docker.
 El despliegue inicial utilizaba \texttt{librealsense2}~2.57.6 compilado con
 \texttt{FORCE\_RSUSB\_BACKEND=ON}, que gestiona el acceso USB en espacio de usuario
 \cite{RealSenseBuildConfiguration}. Para mejorar la frecuencia de imágenes y conservar la
-IMU se migró a los controladores de Linux. La PC ya disponía del soporte HID para sensores,
+IMU se migró a los \textit{drivers} de Linux. La PC ya disponía del soporte HID para sensores,
 mientras que en Pi fue necesario recompilar el núcleo del sistema operativo como \texttt{6.12.95-realsense} e incorporar
 \texttt{hid\_sensor\_hub}, \texttt{hid\_sensor\_accel\_3d},
 \texttt{hid\_sensor\_gyro\_3d}, soporte HID personalizado y dependencias IIO.
@@ -858,7 +889,7 @@ El servicio carga \texttt{uvcvideo} antes de crear el contenedor y habilita el a
 dispositivos y la escritura en \texttt{/sys} necesaria para activar los canales inerciales.
 
 Las versiones utilizadas y la comprobación de adquisición simultánea se documentan en la
-Sección~\ref{sec:exp-realsense-raspi}.
+Sección~\ref{sec:exp-realsense}.
 
 \subsection{Registro de sesiones}
 
@@ -903,6 +934,7 @@ durante la inspección del sistema.
     Abajo, RViz2 con imagen RGB, nube de obstáculos, mapa de ocupación y trayectoria.
     El color de la nube representa la coordenada vertical y los tonos del mapa
     representan su estado de ocupación.}
+% Capturas de pantalla: docs/Informe/Seguimiento/Capturas_interfaces_2026-11-11/README.md
     \label{fig:impl-interfaces-inspeccion}
 \end{figure}
 
